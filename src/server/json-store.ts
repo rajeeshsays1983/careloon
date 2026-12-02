@@ -24,10 +24,12 @@ function blobPathname(resource: JsonResource): string {
   return `${BLOB_PREFIX}/${FILE_NAMES[resource]}`;
 }
 
-// Locally we keep using the JSON files. On Vercel (where BLOB_READ_WRITE_TOKEN is
+// Locally we keep using the JSON files. On Vercel (where Blob credentials are
 // configured) the filesystem is read-only, so Blob becomes the source of truth.
 export function isBlobMode(): boolean {
-  return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+  if (process.env.BLOB_READ_WRITE_TOKEN) return true;
+  // Newer Blob stores authenticate with Vercel OIDC plus the store id.
+  return Boolean(process.env.BLOB_STORE_ID && process.env.VERCEL_OIDC_TOKEN);
 }
 
 function parseItems(raw: string): unknown[] {

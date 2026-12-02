@@ -118,12 +118,20 @@ export async function POST(request: Request) {
       await fs.writeFile(path.join(UPLOAD_DIR, storedName), buffer);
     }
   } catch (error) {
-    console.error("[uploads] save failed", { blobMode: isBlobMode(), error });
+    const envKeys = [
+      "BLOB_READ_WRITE_TOKEN",
+      "BLOB_STORE_ID",
+      "VERCEL_OIDC_TOKEN",
+      "VERCEL_ENV",
+      "VERCEL_URL",
+    ].filter((key) => Boolean(process.env[key]));
+    console.error("[uploads] save failed", { blobMode: isBlobMode(), envKeys, error });
     return Response.json(
       {
         error: "Could not save the uploaded file.",
         detail: error instanceof Error ? error.message : String(error),
         blobMode: isBlobMode(),
+        envKeys,
       },
       { status: 500 },
     );

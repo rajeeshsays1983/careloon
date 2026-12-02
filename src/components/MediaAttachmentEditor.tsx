@@ -4,10 +4,9 @@ import { useRef, useState } from "react";
 import {
   ATTACHMENT_ACCEPT,
   formatBytes,
-  kindFromMime,
-  MAX_ATTACHMENT_BYTES,
   type MediaAttachment,
 } from "@/lib/attachments";
+import { uploadAttachment } from "@/lib/upload-client";
 
 export function MediaAttachmentEditor({
   attachments,
@@ -30,25 +29,11 @@ export function MediaAttachmentEditor({
     if (!fileList?.length) return;
     setError("");
 
+    const uploaded: MediaAttachment[] = [];
     for (const file of Array.from(fileList)) {
-      const kind = kindFromMime(file.type);
-      if (!kind) {
-        setError(`${file.name} is not a supported file type.`);
-        continue;
-      }
-      if (file.size > MAX_ATTACHMENT_BYTES) {
-        setError(`${file.name} is larger than 100 MB.`);
-        continue;
-      }
-
       setUploading((count) => count + 1);
       try {
-        const body = new FormData();
-        body.append("file", file);
-        const response = await fetch("/api/uploads", { method: "POST", body });
-        const payload = (await response.json()) as MediaAttachment & { error?: string };
-        if (!response.ok) throw new Error(payload.error || "Could not upload the file.");
-        onChange([...attachments, payload]);
+        uploaded.push(await uploadAttachment(file));
       } catch (uploadFailure) {
         setError(
           uploadFailure instanceof Error ? uploadFailure.message : "Could not upload the file.",
@@ -56,6 +41,10 @@ export function MediaAttachmentEditor({
       } finally {
         setUploading((count) => Math.max(0, count - 1));
       }
+    }
+
+    if (uploaded.length > 0) {
+      onChange([...attachments, ...uploaded]);
     }
   }
 

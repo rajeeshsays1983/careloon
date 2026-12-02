@@ -4,12 +4,11 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "re
 import {
   ATTACHMENT_ACCEPT,
   formatBytes,
-  kindFromMime,
-  MAX_ATTACHMENT_BYTES,
   type MediaAttachment,
 } from "@/lib/attachments";
 import type { ChatMessageSource } from "@/lib/chat";
 import { useSpeechRecognition } from "@/lib/speech";
+import { uploadAttachment } from "@/lib/upload-client";
 
 function MicIcon() {
   return (
@@ -121,26 +120,10 @@ export function ChatComposer({
     setUploadError("");
 
     for (const file of Array.from(fileList)) {
-      const kind = kindFromMime(file.type);
-      if (!kind) {
-        setUploadError(`${file.name} is not a video, audio or picture file.`);
-        continue;
-      }
-      if (file.size > MAX_ATTACHMENT_BYTES) {
-        setUploadError(`${file.name} is larger than 100 MB.`);
-        continue;
-      }
-
       setUploading((count) => count + 1);
       try {
-        const body = new FormData();
-        body.append("file", file);
-        const response = await fetch("/api/uploads", { method: "POST", body });
-        const payload = (await response.json()) as MediaAttachment & { error?: string };
-        if (!response.ok) {
-          throw new Error(payload.error || "Could not upload the file.");
-        }
-        setAttachments((previous) => [...previous, payload]);
+        const attachment = await uploadAttachment(file);
+        setAttachments((previous) => [...previous, attachment]);
       } catch (uploadFailure) {
         setUploadError(
           uploadFailure instanceof Error ? uploadFailure.message : "Could not upload the file.",

@@ -117,8 +117,16 @@ export async function POST(request: Request) {
       await fs.mkdir(UPLOAD_DIR, { recursive: true });
       await fs.writeFile(path.join(UPLOAD_DIR, storedName), buffer);
     }
-  } catch {
-    return Response.json({ error: "Could not save the uploaded file." }, { status: 500 });
+  } catch (error) {
+    console.error("[uploads] save failed", { blobMode: isBlobMode(), error });
+    return Response.json(
+      {
+        error: "Could not save the uploaded file.",
+        detail: error instanceof Error ? error.message : String(error),
+        blobMode: isBlobMode(),
+      },
+      { status: 500 },
+    );
   }
 
   const attachment: MediaAttachment = {

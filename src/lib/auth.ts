@@ -1,8 +1,14 @@
 import {
   createPatientAction,
   removePatientAction,
+  updatePatientDetailsAction,
   reviewPatientAction,
+  saveInitialAssessmentAction,
+  saveDischargeSummaryAction,
+  saveGeneratedDischargeSummaryAction,
 } from "@/app/actions";
+import type { InitialAssessment, InitialAssessmentInput } from "@/lib/assessment";
+import type { DischargeSummary, DischargeSummaryInput } from "@/lib/discharge";
 import type { ApprovalDecision, ApprovalStatus } from "@/lib/approvals";
 import {
   getDataServerSnapshot,
@@ -27,6 +33,9 @@ export type Patient = {
   emergencyContactPhone: string;
   diagnosis: string;
   careNotes: string;
+  initialAssessment: InitialAssessment | null;
+  dischargeSummary: DischargeSummary | null;
+  generatedDischargeSummary: DischargeSummary | null;
   careProviderId: string | null;
   careProviderName: string;
   approvalStatus: ApprovalStatus;
@@ -41,6 +50,9 @@ export type NewPatient = Omit<
   Patient,
   | "id"
   | "createdAt"
+  | "initialAssessment"
+  | "dischargeSummary"
+  | "generatedDischargeSummary"
   | "careProviderId"
   | "careProviderName"
   | "approvalStatus"
@@ -157,6 +169,62 @@ export async function savePatient(input: NewPatient): Promise<Patient> {
   const saved = await createPatientAction(input);
   replaceData("patients", [saved, ...getPatients()]);
   return saved;
+}
+
+export async function updatePatientDetails(
+  id: string,
+  details: NewPatient,
+): Promise<Patient | null> {
+  const updated = await updatePatientDetailsAction(id, details);
+  if (updated) {
+    replaceData(
+      "patients",
+      getPatients().map((patient) => (patient.id === updated.id ? updated : patient)),
+    );
+  }
+  return updated;
+}
+
+export async function saveInitialAssessment(
+  patientId: string,
+  assessment: InitialAssessmentInput,
+): Promise<Patient | null> {
+  const updated = await saveInitialAssessmentAction(patientId, assessment);
+  if (updated) {
+    replaceData(
+      "patients",
+      getPatients().map((patient) => (patient.id === updated.id ? updated : patient)),
+    );
+  }
+  return updated;
+}
+
+export async function saveDischargeSummary(
+  patientId: string,
+  summary: DischargeSummaryInput,
+): Promise<Patient | null> {
+  const updated = await saveDischargeSummaryAction(patientId, summary);
+  if (updated) {
+    replaceData(
+      "patients",
+      getPatients().map((patient) => (patient.id === updated.id ? updated : patient)),
+    );
+  }
+  return updated;
+}
+
+export async function saveGeneratedDischargeSummary(
+  patientId: string,
+  summary: DischargeSummaryInput,
+): Promise<Patient | null> {
+  const updated = await saveGeneratedDischargeSummaryAction(patientId, summary);
+  if (updated) {
+    replaceData(
+      "patients",
+      getPatients().map((patient) => (patient.id === updated.id ? updated : patient)),
+    );
+  }
+  return updated;
 }
 
 export async function reviewPatient(

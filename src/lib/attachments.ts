@@ -1,4 +1,4 @@
-export type AttachmentKind = "image" | "video" | "audio";
+export type AttachmentKind = "image" | "video" | "audio" | "document";
 
 export type MediaAttachment = {
   id: string;
@@ -12,11 +12,13 @@ export type MediaAttachment = {
 export const MAX_ATTACHMENT_BYTES = 100 * 1024 * 1024;
 
 export const ATTACHMENT_ACCEPT = "image/*,video/*,audio/*";
+export const DOCUMENT_ATTACHMENT_ACCEPT = "application/pdf,image/*";
 
 export function kindFromMime(mimeType: string): AttachmentKind | null {
   if (mimeType.startsWith("image/")) return "image";
   if (mimeType.startsWith("video/")) return "video";
   if (mimeType.startsWith("audio/")) return "audio";
+  if (mimeType === "application/pdf") return "document";
   return null;
 }
 
@@ -37,6 +39,9 @@ export function isMediaAttachment(value: unknown): value is MediaAttachment {
     typeof record.url === "string" &&
     typeof record.mimeType === "string" &&
     typeof record.size === "number" &&
-    (record.kind === "image" || record.kind === "video" || record.kind === "audio")
+    (record.kind === "image" ||
+      record.kind === "video" ||
+      record.kind === "audio" ||
+      record.kind === "document")
   );
 }

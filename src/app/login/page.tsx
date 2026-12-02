@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, useEffect, useState, useSyncExternalStore } from "react";
-import { useRouter } from "next/navigation";
 import {
   DEMO_CREDENTIALS,
   getStoredUser,
@@ -15,7 +14,6 @@ import {
 } from "@/lib/team";
 
 export default function LoginPage() {
-  const router = useRouter();
   const members = useSyncExternalStore(
     subscribeToTeamMembers,
     getTeamMembers,
@@ -35,10 +33,11 @@ export default function LoginPage() {
   }, []);
 
   useEffect(() => {
+    // Full reload so no page state from the previous session is preserved.
     if (getStoredUser()) {
-      router.replace("/dashboard");
+      window.location.replace("/dashboard");
     }
-  }, [router]);
+  }, []);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -47,7 +46,7 @@ export default function LoginPage() {
     try {
       await ensureDataLoaded();
       login(username, password, getTeamMembers());
-      router.replace("/dashboard");
+      window.location.replace("/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to sign in.");
     } finally {

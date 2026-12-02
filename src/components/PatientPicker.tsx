@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import type { Patient } from "@/lib/auth";
 
 export function PatientPicker({
@@ -9,11 +9,25 @@ export function PatientPicker({
   patients,
   value,
   onChange,
+  label = "Patient receiving treatment",
+  noResultsMessage = "No approved patients match",
+  emptyMessage = (
+    <>
+      No approved patients yet.{" "}
+      <Link href="/onboarding" className="font-medium underline">
+        Add a patient
+      </Link>{" "}
+      and get approval first.
+    </>
+  ),
 }: {
   idPrefix: string;
   patients: Patient[];
   value: string;
   onChange: (patientId: string) => void;
+  label?: ReactNode;
+  noResultsMessage?: ReactNode;
+  emptyMessage?: ReactNode;
 }) {
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(!value);
@@ -47,7 +61,7 @@ export function PatientPicker({
         htmlFor={searchOpen ? `${idPrefix}-patient-search` : undefined}
         className="mb-1.5 block text-xs font-medium text-slate-700"
       >
-        Patient receiving treatment <span className="text-danger">*</span>
+        {label} <span className="text-danger">*</span>
       </label>
 
       {selected ? (
@@ -85,7 +99,7 @@ export function PatientPicker({
           >
             {results.length === 0 ? (
               <li className="px-2 py-2 text-xs text-muted">
-                No approved patients match “{query}”.
+                {noResultsMessage} “{query}”.
               </li>
             ) : (
               results.map((patient) => (
@@ -116,11 +130,7 @@ export function PatientPicker({
 
       {patients.length === 0 ? (
         <p className="mt-1.5 text-xs text-danger">
-          No approved patients yet.{" "}
-          <Link href="/onboarding" className="font-medium underline">
-            Add a patient
-          </Link>{" "}
-          and get approval first.
+          {emptyMessage}
         </p>
       ) : null}
     </div>

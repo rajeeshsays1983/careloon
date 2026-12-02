@@ -4,13 +4,16 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AuthGuard } from "@/components/AuthGuard";
 import { ChatComposer } from "@/components/ChatComposer";
+import { LatestDischargeSummary } from "@/components/LatestDischargeSummary";
 import { SignOutButton } from "@/components/SignOutButton";
 import {
   getPatients,
   getPatientsServerSnapshot,
   getStoredUser,
+  saveGeneratedDischargeSummary,
   subscribeToPatients,
 } from "@/lib/auth";
+import { buildGeneratedDischargeSummary } from "@/lib/discharge-generation";
 import {
   attachReportToMessage,
   AUTHOR_ROLE_LABELS,
@@ -23,7 +26,7 @@ import {
   type ChatMessage,
 } from "@/lib/chat";
 import { formatBytes, type MediaAttachment } from "@/lib/attachments";
-import { saveStaffReport } from "@/lib/reports";
+import { getReportsForPatient, saveStaffReport } from "@/lib/reports";
 import {
   getTeamMembers,
   getTeamMembersServerSnapshot,
@@ -80,7 +83,9 @@ export default function ChatPage() {
   const [selectedAuthorId, setSelectedAuthorId] = useState("");
   const [patientQuery, setPatientQuery] = useState("");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [loggingId, setLoggingId] = useState("");
+  const [generatingDischarge, setGeneratingDischarge] = useState(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   const signedInMember = useMemo(
@@ -254,6 +259,33 @@ export default function ChatPage() {
     }
   }
 
+  async function handleGenerateDischargeSummary() {
+    if (!selectedPatient) {
+      setError("Select an active patient before generating a discharge summary.");
+      return;
+    }
+
+    setGeneratingDischarge(true);
+    try {
+      const summary = buildGeneratedDischargeSummary({
+        patient: selectedPatient,
+        messages,
+        reports: getReportsForPatient(selectedPatient.id),
+        signedInName: user?.name ?? "",
+      });
+      const updated = await saveGeneratedDischargeSummary(selectedPatient.id, summary);
+      if (!updated) throw new Error("Patient not found.");
+      setError("");
+      setNotice(
+        `Latest discharge summary generated for ${updated.fullName}. Review or edit it below; the old onboarding summary was not changed.`,
+      );
+    } catch {
+      setError("Could not generate the discharge summary. Please try again.");
+    } finally {
+      setGeneratingDischarge(false);
+    }
+  }
+
   async function handleLogReport(message: ChatMessage) {
     const channel = activeChannel;
     if (!channel?.patientId) return;
@@ -340,6 +372,20 @@ export default function ChatPage() {
               {error}
             </p>
           ) : null}
+          {notice ? (
+            <p className="mb-4 rounded-xl bg-teal-50 px-3 py-2 text-sm text-teal-800">
+              {notice}
+            </p>
+          ) : null}
+
+          {selectedPatient ? (
+            <div className="mb-4">
+              <LatestDischargeSummary
+                key={`${selectedPatient.id}:${selectedPatient.generatedDischargeSummary?.savedAt ?? "none"}`}
+                patient={selectedPatient}
+              />
+            </div>
+          ) : null}
 
           <div className="grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
             <section className="rounded-2xl border border-border bg-white p-3 shadow-sm">
@@ -413,29 +459,44 @@ export default function ChatPage() {
                       "Add and approve a patient to start logging treatment updates."}
                   </p>
                 </div>
-                <div className="w-full sm:w-60">
-                  <label
-                    htmlFor="chat-author"
-                    className="mb-1 block text-xs font-medium text-slate-700"
+                <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-end">
+                  <div className="sm:w-60">
+                    <label
+                      htmlFor="chat-author"
+                      className="mb-1 block text-xs font-medium text-slate-700"
+                    >
+                      Posting as
+                    </label>
+                    <select
+                      id="chat-author"
+                      value={author?.id ?? ""}
+                      onChange={(event) => setSelectedAuthorId(event.target.value)}
+                      className="w-full rounded-xl border border-border bg-white px-3 py-2 text-sm text-slate-900 outline-none ring-brand/20 transition focus:border-brand focus:ring-4"
+                    >
+                      {authorOptions.length === 0 ? (
+                        <option value="">No approved team members</option>
+                      ) : (
+                        authorOptions.map((option) => (
+                          <option key={option.id} value={option.id}>
+                            {option.name} · {option.label}
+                          </option>
+                        ))
+                      )}
+                    </select>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleGenerateDischargeSummary}
+                    disabled={!selectedPatient || generatingDischarge}
+                    className="shrink-0 rounded-xl border border-brand bg-brand-soft/40 px-3 py-2 text-sm font-semibold text-brand-strong transition hover:bg-brand-soft/70 disabled:cursor-not-allowed disabled:opacity-60"
+                    title={
+                      selectedPatient
+                        ? "Generate and save the latest palliative care discharge summary"
+                        : "Select an active patient first"
+                    }
                   >
-                    Posting as
-                  </label>
-                  <select
-                    id="chat-author"
-                    value={author?.id ?? ""}
-                    onChange={(event) => setSelectedAuthorId(event.target.value)}
-                    className="w-full rounded-xl border border-border bg-white px-3 py-2 text-sm text-slate-900 outline-none ring-brand/20 transition focus:border-brand focus:ring-4"
-                  >
-                    {authorOptions.length === 0 ? (
-                      <option value="">No approved team members</option>
-                    ) : (
-                      authorOptions.map((option) => (
-                        <option key={option.id} value={option.id}>
-                          {option.name} · {option.label}
-                        </option>
-                      ))
-                    )}
-                  </select>
+                    {generatingDischarge ? "Generating…" : "Generate latest summary"}
+                  </button>
                 </div>
               </div>
 

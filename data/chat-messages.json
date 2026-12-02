@@ -2,9 +2,9 @@
   {
     "id": "9092b4f6-8c52-4879-b9d0-d8d8d71fb2b6",
     "channelId": "bdc2c700-b7b8-4908-a0cb-4253e496bb38",
-    "authorId": "user:rajeeshsays1983@gmail.com",
-    "authorName": "Rajeeshsays1983",
-    "authorRole": "signed_in",
+    "authorId": "219abcca-140a-4739-9407-538dabec58fa",
+    "authorName": "PMR Doctor",
+    "authorRole": "manager",
     "text": "hello hello hello hello",
     "source": "voice",
     "attachments": [],
@@ -14,9 +14,9 @@
   {
     "id": "b0082eb4-2f70-456f-99cf-01cdfa8c0eeb",
     "channelId": "62bca182-220f-4262-920a-45ef99ce5e1b",
-    "authorId": "user:rajeeshsays1983@gmail.com",
-    "authorName": "Rajeeshsays1983",
-    "authorRole": "signed_in",
+    "authorId": "219abcca-140a-4739-9407-538dabec58fa",
+    "authorName": "PMR Doctor",
+    "authorRole": "manager",
     "text": "hello I am react to give the treatment report for James",
     "source": "voice",
     "attachments": [],
@@ -26,9 +26,9 @@
   {
     "id": "22d4bf3c-0e45-4420-a23b-62ae04d76fa0",
     "channelId": "62bca182-220f-4262-920a-45ef99ce5e1b",
-    "authorId": "user:rajeeshsays1983@gmail.com",
-    "authorName": "Rajeeshsays1983",
-    "authorRole": "signed_in",
+    "authorId": "219abcca-140a-4739-9407-538dabec58fa",
+    "authorName": "PMR Doctor",
+    "authorRole": "manager",
     "text": "hello hello",
     "source": "voice",
     "attachments": [],
@@ -117,5 +117,26 @@
     "attachments": [],
     "createdAt": "2026-11-23T12:24:37.585Z",
     "reportId": "567e0536-e485-414b-9e67-148d7ef363ac"
+  },
+  {
+    "id": "e10ad644-f995-4571-a2a1-a8892cb9d077",
+    "channelId": "bdc2c700-b7b8-4908-a0cb-4253e496bb38",
+    "authorId": "219abcca-140a-4739-9407-538dabec58fa",
+    "authorName": "PMR Doctor",
+    "authorRole": "manager",
+    "text": "hello hello the treatment given",
+    "source": "voice",
+    "attachments": [
+      {
+        "id": "e667d1c3-0aaf-417e-bf9e-5ba93b66a89b",
+        "name": "Screenshot from 2026-11-24 14-05-30.png",
+        "kind": "image",
+        "mimeType": "image/png",
+        "size": 241,
+        "url": "/api/uploads?name=e667d1c3-0aaf-417e-bf9e-5ba93b66a89b.png"
+      }
+    ],
+    "createdAt": "2026-11-24T09:21:28.184Z",
+    "reportId": "98df381f-bb92-411c-994e-422332411d4c"
   }
 ]

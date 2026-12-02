@@ -20,6 +20,7 @@ const MIME_EXTENSIONS: Record<string, string> = {
   "image/webp": "webp",
   "image/avif": "avif",
   "image/svg+xml": "svg",
+  "application/pdf": "pdf",
   "video/mp4": "mp4",
   "video/webm": "webm",
   "video/quicktime": "mov",
@@ -42,6 +43,7 @@ const EXTENSION_MIME: Record<string, string> = {
   webp: "image/webp",
   avif: "image/avif",
   svg: "image/svg+xml",
+  pdf: "application/pdf",
   mp4: "video/mp4",
   webm: "video/webm",
   mov: "video/quicktime",
@@ -59,7 +61,13 @@ function extensionFor(file: File, kind: string): string {
   if (mapped) return mapped;
   const fromName = path.extname(file.name).slice(1).toLowerCase();
   if (/^[a-z0-9]{2,5}$/.test(fromName)) return fromName;
-  return kind === "image" ? "png" : kind === "video" ? "mp4" : "mp3";
+  return kind === "image"
+    ? "png"
+    : kind === "video"
+      ? "mp4"
+      : kind === "document"
+        ? "pdf"
+        : "mp3";
 }
 
 export async function POST(request: Request) {
@@ -72,13 +80,16 @@ export async function POST(request: Request) {
 
   const file = form.get("file");
   if (!(file instanceof File)) {
-    return Response.json({ error: "Choose a video, audio or picture to upload." }, { status: 400 });
+    return Response.json(
+      { error: "Choose a PDF, video, audio or picture to upload." },
+      { status: 400 },
+    );
   }
 
   const kind = kindFromMime(file.type);
   if (!kind) {
     return Response.json(
-      { error: "Only video, audio and picture files can be uploaded." },
+      { error: "Only PDF, video, audio and picture files can be uploaded." },
       { status: 415 },
     );
   }

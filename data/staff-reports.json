@@ -2,6 +2,38 @@
   {
     "staffId": "219abcca-140a-4739-9407-538dabec58fa",
     "staffName": "PMR Doctor",
+    "patientId": "bdc2c700-b7b8-4908-a0cb-4253e496bb38",
+    "patientName": "Manjush",
+    "date": "2026-11-24",
+    "generatedText": "hello hello the treatment given",
+    "correctedText": "hello hello the treatment given",
+    "attachments": [
+      {
+        "id": "e667d1c3-0aaf-417e-bf9e-5ba93b66a89b",
+        "name": "Screenshot from 2026-11-24 14-05-30.png",
+        "kind": "image",
+        "mimeType": "image/png",
+        "size": 241,
+        "url": "/api/uploads?name=e667d1c3-0aaf-417e-bf9e-5ba93b66a89b.png"
+      }
+    ],
+    "status": "submitted",
+    "reviewStatus": "approved",
+    "reviewedBy": "219abcca-140a-4739-9407-538dabec58fa",
+    "reviewedByName": "PMR Doctor",
+    "reviewedAt": "2026-11-24T09:21:33.093Z",
+    "reviewNote": "Auto-approved — recorded by the PMR Doctor.",
+    "submittedAt": "2026-11-24T09:21:33.059Z",
+    "id": "98df381f-bb92-411c-994e-422332411d4c",
+    "acknowledgementNote": "",
+    "acknowledgedAt": null,
+    "createdAt": "2026-11-24T09:21:33.095Z",
+    "updatedAt": "2026-11-24T09:21:33.095Z"
+  },
+  {
+    "id": "567e0536-e485-414b-9e67-148d7ef363ac",
+    "staffId": "219abcca-140a-4739-9407-538dabec58fa",
+    "staffName": "PMR Doctor",
     "patientId": "62bca182-220f-4262-920a-45ef99ce5e1b",
     "patientName": "James",
     "date": "2026-11-23",
@@ -14,12 +46,11 @@
     "reviewedByName": null,
     "reviewedAt": null,
     "reviewNote": "",
-    "submittedAt": "2026-11-23T12:24:39.351Z",
-    "id": "567e0536-e485-414b-9e67-148d7ef363ac",
     "acknowledgementNote": "",
     "acknowledgedAt": null,
     "createdAt": "2026-11-23T12:24:39.391Z",
-    "updatedAt": "2026-11-23T12:24:39.391Z"
+    "updatedAt": "2026-11-23T12:24:39.391Z",
+    "submittedAt": "2026-11-23T12:24:39.351Z"
   },
   {
     "id": "c87eb75f-7206-4db2-adcc-9d1752ae139d",
@@ -124,8 +155,8 @@
   },
   {
     "id": "183eee9a-34ff-4221-b13c-963e535bc98e",
-    "staffId": "user:rajeeshsays1983@gmail.com",
-    "staffName": "Rajeeshsays1983",
+    "staffId": "219abcca-140a-4739-9407-538dabec58fa",
+    "staffName": "PMR Doctor",
     "patientId": "62bca182-220f-4262-920a-45ef99ce5e1b",
     "patientName": "James",
     "date": "2026-11-23",
@@ -137,7 +168,7 @@
     "reviewedBy": "219abcca-140a-4739-9407-538dabec58fa",
     "reviewedByName": "PMR Doctor",
     "reviewedAt": "2026-11-23T01:00:19.728Z",
-    "reviewNote": "",
+    "reviewNote": "Auto-approved — recorded by the PMR Doctor.",
     "acknowledgementNote": "",
     "acknowledgedAt": null,
     "createdAt": "2026-11-23T00:59:56.423Z",
@@ -146,8 +177,8 @@
   },
   {
     "id": "5b125e90-1cc1-417f-97ca-09734b2c4d1f",
-    "staffId": "user:rajeeshsays1983@gmail.com",
-    "staffName": "Rajeeshsays1983",
+    "staffId": "219abcca-140a-4739-9407-538dabec58fa",
+    "staffName": "PMR Doctor",
     "patientId": "62bca182-220f-4262-920a-45ef99ce5e1b",
     "patientName": "James",
     "date": "2026-11-23",
@@ -159,7 +190,7 @@
     "reviewedBy": "219abcca-140a-4739-9407-538dabec58fa",
     "reviewedByName": "PMR Doctor",
     "reviewedAt": "2026-11-23T01:00:20.645Z",
-    "reviewNote": "",
+    "reviewNote": "Auto-approved — recorded by the PMR Doctor.",
     "acknowledgementNote": "",
     "acknowledgedAt": null,
     "createdAt": "2026-11-23T00:59:55.039Z",

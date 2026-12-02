@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { useRouter } from "next/navigation";
 import { getStoredUser, logout, type User } from "@/lib/auth";
 import { getTeamMembers, getTeamMembersServerSnapshot, ROLE_LABELS, subscribeToTeamMembers } from "@/lib/team";
 
@@ -10,7 +9,6 @@ function subscribe() {
 }
 
 export function SignOutButton({ className = "" }: { className?: string }) {
-  const router = useRouter();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [open, setOpen] = useState(false);
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
@@ -49,7 +47,8 @@ export function SignOutButton({ className = "" }: { className?: string }) {
 
   function handleLogout() {
     logout();
-    router.replace("/login");
+    // Full reload so no page state from the previous session is preserved.
+    window.location.replace("/login");
   }
 
   if (!user) {

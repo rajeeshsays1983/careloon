@@ -4,6 +4,8 @@ import Link from "next/link";
 import { FormEvent, useMemo, useState, useSyncExternalStore } from "react";
 import { ApprovalBadge } from "@/components/ApprovalBadge";
 import { AuthGuard } from "@/components/AuthGuard";
+import { DischargeSummaryPanel } from "@/components/DischargeSummaryPanel";
+import { InitialAssessmentPanel } from "@/components/InitialAssessmentPanel";
 import { PmrApprovalPanel, type ApprovalAssignment, type ApprovalQueueItem } from "@/components/PmrApprovalPanel";
 import { SignOutButton } from "@/components/SignOutButton";
 import type { ApprovalDecision } from "@/lib/approvals";
@@ -15,6 +17,7 @@ import {
   reviewPatient,
   savePatient,
   subscribeToPatients,
+  updatePatientDetails,
   type Patient,
 } from "@/lib/auth";
 import {
@@ -27,6 +30,8 @@ import {
 function subscribe() {
   return () => {};
 }
+
+type OnboardingTab = "patient-details" | "initial-assessment" | "discharge-summary";
 
 type FormState = {
   fullName: string;
@@ -53,7 +58,9 @@ const initialForm: FormState = {
 };
 
 export default function OnboardingPage() {
+  const [activeTab, setActiveTab] = useState<OnboardingTab>("patient-details");
   const [form, setForm] = useState<FormState>(initialForm);
+  const [editingPatientId, setEditingPatientId] = useState("");
   const [savedPatients, setSavedPatients] = useState<Patient[]>([]);
   const [patientOverrides, setPatientOverrides] = useState<Record<string, Patient>>({});
   const [deletedPatientIds, setDeletedPatientIds] = useState<Set<string>>(new Set());
@@ -75,6 +82,17 @@ export default function OnboardingPage() {
           member.approvalStatus === "approved",
       ),
     [members],
+  );
+  const signedInApprover = useMemo(
+    () =>
+      user
+        ? approvers.find((member) => member.email.toLowerCase() === user.email.toLowerCase()) ?? null
+        : null,
+    [approvers, user],
+  );
+  const canEditAnything = Boolean(
+    signedInApprover &&
+      (signedInApprover.role === "manager" || signedInApprover.role === "admin"),
   );
   const teamDoctorIds = useMemo(
     () =>
@@ -112,6 +130,10 @@ export default function OnboardingPage() {
     for (const patient of Object.values(patientOverrides)) byId.set(patient.id, patient);
     return [...byId.values()].filter((patient) => !deletedPatientIds.has(patient.id));
   }, [deletedPatientIds, patientOverrides, savedPatients, storedPatients]);
+  const activePatient = useMemo(
+    () => patients.find((patient) => patient.id === editingPatientId) ?? null,
+    [editingPatientId, patients],
+  );
 
   const approvalQueue = useMemo(
     () =>
@@ -142,6 +164,15 @@ export default function OnboardingPage() {
           patient.emergencyContactName
             ? `Emergency: ${patient.emergencyContactName} (${patient.emergencyContactPhone})`
             : "",
+          patient.initialAssessment
+            ? "Initial assessment completed"
+            : "Initial assessment not started",
+          patient.dischargeSummary
+            ? "Old discharge summary uploaded"
+            : "Old discharge summary not uploaded",
+          patient.generatedDischargeSummary
+            ? "Latest discharge summary generated"
+            : "Latest discharge summary not generated",
         ]
           .filter(Boolean)
           .join(" · "),
@@ -155,6 +186,35 @@ export default function OnboardingPage() {
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
+  }
+
+  function handleEditPatient(patientId: string) {
+    const patient = patients.find((item) => item.id === patientId);
+    if (!patient) return;
+    setEditingPatientId(patientId);
+    setForm({
+      fullName: patient.fullName,
+      dateOfBirth: patient.dateOfBirth,
+      gender: patient.gender,
+      phone: patient.phone,
+      address: patient.address,
+      emergencyContactName: patient.emergencyContactName,
+      emergencyContactPhone: patient.emergencyContactPhone,
+      diagnosis: patient.diagnosis,
+      careNotes: patient.careNotes,
+    });
+    setError("");
+    setSuccess("");
+    setActiveTab("patient-details");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function handleStartNewPatient() {
+    setEditingPatientId("");
+    setForm(initialForm);
+    setError("");
+    setSuccess("");
+    setActiveTab("patient-details");
   }
 
   function validate(values: FormState): string | null {
@@ -176,24 +236,41 @@ export default function OnboardingPage() {
       setError(validationError);
       return;
     }
+    const details = {
+      fullName: form.fullName.trim(),
+      dateOfBirth: form.dateOfBirth,
+      gender: form.gender,
+      phone: form.phone.trim(),
+      address: form.address.trim(),
+      emergencyContactName: form.emergencyContactName.trim(),
+      emergencyContactPhone: form.emergencyContactPhone.trim(),
+      diagnosis: form.diagnosis.trim(),
+      careNotes: form.careNotes.trim(),
+    };
+
     setSaving(true);
     try {
-      const saved = await savePatient({
-        fullName: form.fullName.trim(),
-        dateOfBirth: form.dateOfBirth,
-        gender: form.gender,
-        phone: form.phone.trim(),
-        address: form.address.trim(),
-        emergencyContactName: form.emergencyContactName.trim(),
-        emergencyContactPhone: form.emergencyContactPhone.trim(),
-        diagnosis: form.diagnosis.trim(),
-        careNotes: form.careNotes.trim(),
-      });
-      setSavedPatients((prev) => [saved, ...prev]);
-      setForm(initialForm);
-      setSuccess(`${saved.fullName} has been onboarded and is awaiting approval.`);
+      if (editingPatientId) {
+        const updated = await updatePatientDetails(editingPatientId, details);
+        if (!updated) throw new Error("Patient not found.");
+        setPatientOverrides((prev) => ({ ...prev, [updated.id]: updated }));
+        setSuccess(
+          `${updated.fullName} details updated. You can now add or edit the initial assessment and old discharge summary for this patient.`,
+        );
+      } else {
+        const saved = await savePatient(details);
+        setSavedPatients((prev) => [saved, ...prev]);
+        setEditingPatientId(saved.id);
+        setSuccess(
+          `${saved.fullName} has been onboarded. You can now enter the initial assessment and old discharge summary in their tabs.`,
+        );
+      }
     } catch {
-      setError("Could not save patient. Please try again.");
+      setError(
+        editingPatientId
+          ? "Could not update patient details. Please try again."
+          : "Could not save patient. Please try again.",
+      );
     } finally {
       setSaving(false);
     }
@@ -274,8 +351,84 @@ export default function OnboardingPage() {
           </header>
 
           <div className="space-y-6">
-            <section className="rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6">
-              <form onSubmit={handleSubmit} className="space-y-5">
+            <div className="grid gap-2 sm:grid-cols-3" role="tablist" aria-label="Patient onboarding sections">
+              <button
+                id="tab-patient-details"
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "patient-details"}
+                aria-controls="panel-patient-details"
+                onClick={() => setActiveTab("patient-details")}
+                className={`rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                  activeTab === "patient-details"
+                    ? "bg-brand text-white shadow-sm"
+                    : "border border-border bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                Patient details
+              </button>
+              <button
+                id="tab-initial-assessment"
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "initial-assessment"}
+                aria-controls="panel-initial-assessment"
+                onClick={() => setActiveTab("initial-assessment")}
+                className={`rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                  activeTab === "initial-assessment"
+                    ? "bg-brand text-white shadow-sm"
+                    : "border border-border bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                Initial Assessment
+              </button>
+              <button
+                id="tab-discharge-summary"
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "discharge-summary"}
+                aria-controls="panel-discharge-summary"
+                onClick={() => setActiveTab("discharge-summary")}
+                className={`rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                  activeTab === "discharge-summary"
+                    ? "bg-brand text-white shadow-sm"
+                    : "border border-border bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                Old Discharge Summary
+              </button>
+            </div>
+
+            <div
+              id="panel-patient-details"
+              role="tabpanel"
+              aria-labelledby="tab-patient-details"
+              hidden={activeTab !== "patient-details"}
+            >
+              <section className="rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6">
+                <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="flex flex-wrap items-start justify-between gap-2 rounded-2xl border border-border bg-slate-50/70 p-3">
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">
+                      {editingPatientId ? "Editing onboarded patient" : "New patient"}
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted">
+                      {editingPatientId
+                        ? "Update the saved details, then use the other tabs to enter the assessment or old discharge summary."
+                        : "This form always starts with a new patient. Use Edit on a patient review card to update an existing record."}
+                    </p>
+                  </div>
+                  {editingPatientId ? (
+                    <button
+                      type="button"
+                      onClick={handleStartNewPatient}
+                      className="shrink-0 rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    >
+                      New patient
+                    </button>
+                  ) : null}
+                </div>
+
                 <div className="grid gap-5 sm:grid-cols-2">
                   <Field label="Full name" htmlFor="fullName" required>
                     <input id="fullName" value={form.fullName} onChange={(e) => update("fullName", e.target.value)} className={inputClass} placeholder="Patient full name" />
@@ -330,10 +483,45 @@ export default function OnboardingPage() {
                   disabled={saving}
                   className="w-full rounded-xl bg-brand px-4 py-3 text-base font-semibold text-white transition hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-70"
                 >
-                  {saving ? "Saving..." : "Save patient"}
+                  {saving
+                    ? "Saving..."
+                    : editingPatientId
+                      ? "Update patient details"
+                      : "Save patient"}
                 </button>
-              </form>
-            </section>
+                </form>
+              </section>
+            </div>
+
+            <div
+              id="panel-initial-assessment"
+              role="tabpanel"
+              aria-labelledby="tab-initial-assessment"
+              hidden={activeTab !== "initial-assessment"}
+            >
+              <InitialAssessmentPanel
+                key={`assessment:${activePatient?.id ?? "none"}:${activePatient?.initialAssessment?.savedAt ?? "none"}`}
+                patient={activePatient}
+                onSaved={(updated) =>
+                  setPatientOverrides((prev) => ({ ...prev, [updated.id]: updated }))
+                }
+              />
+            </div>
+
+            <div
+              id="panel-discharge-summary"
+              role="tabpanel"
+              aria-labelledby="tab-discharge-summary"
+              hidden={activeTab !== "discharge-summary"}
+            >
+              <DischargeSummaryPanel
+                key={`old-discharge:${activePatient?.id ?? "none"}:${activePatient?.dischargeSummary?.savedAt ?? "none"}`}
+                patient={activePatient}
+                onSaved={(updated) =>
+                  setPatientOverrides((prev) => ({ ...prev, [updated.id]: updated }))
+                }
+              />
+            </div>
 
             <div className="space-y-6">
               <PmrApprovalPanel
@@ -343,6 +531,7 @@ export default function OnboardingPage() {
                 items={patientApprovalItems}
                 approvers={approvers}
                 onReview={handlePatientReview}
+                onEdit={canEditAnything ? handleEditPatient : undefined}
                 onRemove={handleRemovePatient}
                 assignableMembers={assignableMembers}
               />
@@ -371,11 +560,38 @@ export default function OnboardingPage() {
                             <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand-strong">
                               {new Date(p.createdAt).toLocaleDateString()}
                             </span>
+                            {canEditAnything ? (
+                              <button
+                                type="button"
+                                onClick={() => handleEditPatient(p.id)}
+                                className="rounded-lg border border-border bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                              >
+                                Edit
+                              </button>
+                            ) : null}
                           </div>
                         </div>
                         <div className="mt-3 rounded-xl bg-teal-50 px-3 py-2 text-xs text-teal-900">
                           <span className="font-semibold">Assigned care provider:</span>{" "}
                           {p.careProviderName || "Not assigned"}
+                        </div>
+                        <div className="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                          <span className="font-semibold">Initial assessment:</span>{" "}
+                          {p.initialAssessment
+                            ? `Completed ${new Date(p.initialAssessment.savedAt).toLocaleDateString()}`
+                            : "Not started"}
+                        </div>
+                        <div className="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                          <span className="font-semibold">Old discharge summary:</span>{" "}
+                          {p.dischargeSummary
+                            ? `Uploaded ${new Date(p.dischargeSummary.savedAt).toLocaleDateString()}`
+                            : "Not uploaded (optional)"}
+                        </div>
+                        <div className="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                          <span className="font-semibold">Latest discharge summary:</span>{" "}
+                          {p.generatedDischargeSummary
+                            ? `Generated ${new Date(p.generatedDischargeSummary.savedAt).toLocaleDateString()}`
+                            : "Not generated"}
                         </div>
                         <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-slate-600">
                           <p><span className="text-muted">DOB:</span> {p.dateOfBirth || "-"}</p>

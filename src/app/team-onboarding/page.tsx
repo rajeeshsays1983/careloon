@@ -143,8 +143,6 @@ export default function TeamOnboardingPage() {
     currentMember?.role === "admin" ? currentMember.id : (admins[0]?.id ?? "");
   const defaultManagerId =
     currentMember?.role === "manager" ? currentMember.id : (managers[0]?.id ?? "");
-  const defaultManagerName =
-    managers.find((member) => member.id === defaultManagerId)?.fullName ?? "PMR Doctor";
 
   // A Duty Doctor must be added to Team before staff can be assigned to them.
   const teamSupervisors = useMemo(
@@ -454,60 +452,6 @@ export default function TeamOnboardingPage() {
             </nav>
           </header>
 
-          <section className="mb-5 rounded-2xl border border-border bg-white px-4 py-4">
-            <p className="text-base font-semibold text-slate-900">Onboard in this order</p>
-            <ol className="mt-2 grid gap-2 text-sm font-medium text-slate-800 sm:grid-cols-4">
-              <li className="rounded-lg bg-slate-50 px-2.5 py-1.5">1. Add the Admin</li>
-              <li className="rounded-lg bg-slate-50 px-2.5 py-1.5">2. Add PMR Doctors under the Admin</li>
-              <li className="rounded-lg bg-slate-50 px-2.5 py-1.5">3. Add Duty Doctors under a PMR Doctor</li>
-              <li className="rounded-lg bg-slate-50 px-2.5 py-1.5">4. Add health care staff under a Duty Doctor</li>
-            </ol>
-            <div className="mt-3 grid gap-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-sm leading-6 text-slate-800 sm:grid-cols-2">
-              <p>
-                <span className="font-bold text-indigo-700">PMR Doctors</span> are on the care team by
-                default and appear in Team as the team lead.
-              </p>
-              <p>
-                <span className="font-bold text-amber-700">Health care staff</span> start in Onboarding
-                and need approval.
-              </p>
-              <p>
-                <span className="font-bold text-emerald-700">Duty Doctors</span> added by a PMR Doctor
-                are approved automatically and appear in Onboarded.
-              </p>
-              <p>
-                <span className="font-bold text-indigo-700">Team In</span> is required before staff can
-                be assigned to that Duty Doctor.
-              </p>
-              <p className="sm:col-span-2">
-                <span className="font-bold text-rose-700">Unassigned staff</span> stay approved and wait
-                under Unassigned staff until they are reassigned.
-              </p>
-            </div>
-            {canApproveMembers ? (
-              <p className="mt-3 text-sm font-medium text-emerald-900">
-                As an Admin, PMR Doctor or Duty Doctor you can approve or reject team members in the
-                Onboarding section.
-              </p>
-            ) : null}
-            {canRecommendMembers ? (
-              <p className="mt-3 text-sm font-medium text-sky-900">
-                As a Duty Doctor you can add a recommendation on care team members; the reviewer will
-                see your note.
-              </p>
-            ) : null}
-            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-slate-700">
-              <span>{admins.length} admin(s)</span>
-              <span>{managers.length} PMR Doctor(s)</span>
-              <span>{supervisors.length} Duty Doctor(s)</span>
-              <span>{staff.length} health care staff</span>
-              <span>{teamMemberCount} in Team</span>
-              <span>{onboardingQueue.length} awaiting approval</span>
-              <span>{rejectedQueue.length} rejected</span>
-              <span>{members.length} total</span>
-            </div>
-          </section>
-
           <section className="rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6">
             <div
               className={`grid gap-2 ${roleTabs.length > 2 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}
@@ -599,13 +543,7 @@ export default function TeamOnboardingPage() {
                     </p>
                   ) : null}
                 </Field>
-              ) : (
-                <p className="rounded-xl bg-slate-100 px-3 py-2 text-xs leading-5 text-slate-700">
-                  {activeRole === "manager"
-                    ? `This PMR Doctor will report to ${admins.find((member) => member.id === defaultAdminId)?.fullName ?? "the Admin"}.`
-                    : `This Duty Doctor will report to ${defaultManagerName}.`}
-                </p>
-              )}
+              ) : null}
 
               {activeRole === "staff" ? (
                 <div className="grid gap-5 sm:grid-cols-2">
@@ -641,13 +579,6 @@ export default function TeamOnboardingPage() {
                 </div>
               ) : null}
 
-              {activeRole === "manager" ? (
-                <p className="rounded-xl bg-brand-soft/60 px-3 py-2 text-xs leading-5 text-brand-strong">
-                  PMR Doctors verify Duty Doctors and care staff. An Admin must approve this PMR
-                  Doctor before they can start reviewing.
-                </p>
-              ) : null}
-
               {error ? (
                 <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-danger" role="alert">
                   {error}
@@ -669,7 +600,7 @@ export default function TeamOnboardingPage() {
 
           <section className="mt-6">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-600">
+              <h2 className="shrink-0 whitespace-nowrap rounded-lg bg-[#1e8285] px-2.5 py-1 text-sm font-semibold uppercase tracking-wide text-white">
                 Admin &amp; PMR Doctors
               </h2>
               <span className="text-sm font-medium text-slate-700">
@@ -685,31 +616,24 @@ export default function TeamOnboardingPage() {
               <>
                 <ul className="space-y-2">
                   {[...admins, ...managers.filter((member) => !member.inTeam)].map((leader) => (
-                    <li key={leader.id} className="rounded-xl border border-white/20 bg-[#1e8285] p-3 text-white">
+                    <li key={leader.id} className="rounded-xl border border-border bg-white p-3">
                       <MemberRow member={leader} onDelete={handleDelete} />
                     </li>
                   ))}
                 </ul>
-                <p className="mt-2 text-sm font-medium text-slate-700">
-                  PMR Doctors on the care team are listed under Team as the team lead.
-                </p>
               </>
             )}
           </section>
 
           <section className="mt-6">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-600">
+              <h2 className="shrink-0 whitespace-nowrap rounded-lg bg-[#1e8285] px-2.5 py-1 text-sm font-semibold uppercase tracking-wide text-white">
                 Onboarding
               </h2>
               <span className="text-sm font-medium text-slate-700">
                 {onboardingQueue.length} awaiting approval
               </span>
             </div>
-            <p className="mb-3 text-sm leading-6 text-slate-700">
-              PMR Doctors and health care staff awaiting verification. Approve or reject them here;
-              approved members move to Onboarded. Duty Doctors are approved automatically.
-            </p>
             {onboardingQueue.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border bg-white px-4 py-6 text-center text-sm text-muted">
                 No team members are currently in onboarding.
@@ -719,7 +643,7 @@ export default function TeamOnboardingPage() {
                 {onboardingQueue.map((member) => (
                   <li
                     key={member.id}
-                    className="rounded-xl border border-white/20 bg-[#1e8285] p-3 text-white"
+                    className="rounded-xl border border-border bg-white p-3"
                   >
                     <MemberRow
                       member={member}
@@ -737,18 +661,13 @@ export default function TeamOnboardingPage() {
 
           <section className="mt-6">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-600">
+              <h2 className="shrink-0 whitespace-nowrap rounded-lg bg-[#1e8285] px-2.5 py-1 text-sm font-semibold uppercase tracking-wide text-white">
                 Onboarded
               </h2>
               <span className="text-sm font-medium text-slate-700">
                 {onboardedLeaders.length + onboardedStaff.length} awaiting placement
               </span>
             </div>
-            <p className="mb-3 text-sm leading-6 text-slate-700">
-              First-time placement for approved team members. A Duty Doctor must be added with Team
-              In before staff can be assigned to them. Once a staff member has been placed, they move
-              to Team and never return here.
-            </p>
 
             {onboardedLeaders.length + onboardedStaff.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border bg-white px-4 py-6 text-center text-sm text-muted">
@@ -759,7 +678,7 @@ export default function TeamOnboardingPage() {
                 {[...onboardedLeaders, ...onboardedStaff].map((member) => (
                   <li
                     key={member.id}
-                    className="rounded-xl border border-white/20 bg-[#1e8285] p-3 text-white"
+                    className="rounded-xl border border-border bg-white p-3"
                   >
                     <MemberRow
                       member={member}
@@ -779,16 +698,11 @@ export default function TeamOnboardingPage() {
 
           <section className="mt-6">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-600">
+              <h2 className="shrink-0 whitespace-nowrap rounded-lg bg-[#1e8285] px-2.5 py-1 text-sm font-semibold uppercase tracking-wide text-white">
                 Unassigned staff
               </h2>
               <span className="text-sm font-medium text-slate-700">{unassignedStaff.length} awaiting reassignment</span>
             </div>
-            <p className="mb-3 text-sm leading-6 text-slate-700">
-              Approved staff who were previously assigned and are now waiting for a new Duty Doctor.
-              They keep their approval and treatment history; reassign them to any Duty Doctor in
-              Team.
-            </p>
 
             {unassignedStaff.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border bg-white px-4 py-6 text-center text-sm text-muted">
@@ -799,7 +713,7 @@ export default function TeamOnboardingPage() {
                 {unassignedStaff.map((member) => (
                   <li
                     key={member.id}
-                    className="rounded-xl border border-white/20 bg-[#1e8285] p-3 text-white"
+                    className="rounded-xl border border-border bg-white p-3"
                   >
                     <MemberRow
                       member={member}
@@ -817,15 +731,11 @@ export default function TeamOnboardingPage() {
 
           <section className="mt-6">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-600">
+              <h2 className="shrink-0 whitespace-nowrap rounded-lg bg-[#1e8285] px-2.5 py-1 text-sm font-semibold uppercase tracking-wide text-white">
                 Team
               </h2>
               <span className="text-sm font-medium text-slate-700">{teamMemberCount} member(s)</span>
             </div>
-            <p className="mb-3 text-sm leading-6 text-slate-700">
-              Assigned care team. The PMR Doctor leads the team, and health care staff are grouped
-              under Duty Doctors who are in Team.
-            </p>
 
             {teamManagers.length === 0 && teamGroups.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border bg-white px-4 py-6 text-center text-sm text-muted">
@@ -836,9 +746,9 @@ export default function TeamOnboardingPage() {
                 {teamManagers.map((manager) => (
                   <li
                     key={manager.id}
-                    className="rounded-2xl border border-white/20 bg-[#1e8285] p-4 text-white"
+                    className="rounded-2xl border border-border bg-white p-4"
                   >
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-white">
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-teal-800">
                       Team lead · PMR Doctor
                     </p>
                     <MemberRow member={manager} onDelete={handleDelete} />
@@ -847,11 +757,11 @@ export default function TeamOnboardingPage() {
                 {teamGroups.map(({ supervisor, careStaff }) => (
                   <li
                     key={supervisor.id}
-                    className="rounded-2xl border border-white/20 bg-[#1e8285] p-4 text-white"
+                    className="rounded-2xl border border-border bg-white p-4"
                   >
                     <MemberRow member={supervisor} onDelete={handleDelete} />
                     {careStaff.length === 0 ? (
-                      <p className="mt-2 pl-4 text-sm font-medium text-white/90">No health care staff yet.</p>
+                      <p className="mt-2 pl-4 text-sm font-medium text-slate-700">No health care staff yet.</p>
                     ) : (
                       <ul className="mt-3 space-y-2 border-l-2 border-brand-soft pl-4">
                         {careStaff.map((member) => (
@@ -876,15 +786,11 @@ export default function TeamOnboardingPage() {
 
           <section className="mt-6">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-600">
+              <h2 className="shrink-0 whitespace-nowrap rounded-lg bg-[#1e8285] px-2.5 py-1 text-sm font-semibold uppercase tracking-wide text-white">
                 Rejected
               </h2>
               <span className="text-sm font-medium text-slate-700">{rejectedQueue.length} rejected</span>
             </div>
-            <p className="mb-3 text-sm leading-6 text-slate-700">
-              Rejected candidates can be restored to Onboarding for another review, or removed from
-              the team.
-            </p>
             {rejectedQueue.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border bg-white px-4 py-6 text-center text-sm text-muted">
                 No rejected team members.
@@ -894,7 +800,7 @@ export default function TeamOnboardingPage() {
                 {rejectedQueue.map((member) => (
                   <li
                     key={member.id}
-                    className="rounded-xl border border-white/20 bg-[#1e8285] p-3 text-white"
+                    className="rounded-xl border border-border bg-white p-3"
                   >
                     <MemberRow
                       member={member}
@@ -1082,36 +988,35 @@ function MemberRow({
     }
   }
 
-  // Buttons share the row on small screens and return to their natural width
-  // on larger ones, so the card never pushes past the viewport.
+  // Compact action buttons stay small and wrap neatly instead of stretching.
   const actionButton =
-    "min-w-0 flex-1 rounded-lg px-2 py-1.5 text-center text-xs font-semibold sm:w-auto sm:flex-none sm:px-2.5";
+    "shrink-0 rounded-md px-1.5 py-1 text-[11px] font-semibold leading-tight sm:px-2 sm:py-1.5 sm:text-xs";
 
   return (
     <div>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="font-medium text-white">{member.fullName}</p>
-            <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-medium text-white">
+            <p className="font-medium text-slate-900">{member.fullName}</p>
+            <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-medium text-brand-strong">
               {member.specialty || ROLE_LABELS[member.role]}
             </span>
           </div>
-          <p className="truncate text-sm text-white/85">
+          <p className="truncate text-sm text-muted">
             {member.email}
             {member.phone ? ` · ${member.phone}` : ""}
           </p>
           {member.registration ? (
-            <p className="text-sm font-medium text-white/85">Reg. {member.registration}</p>
+            <p className="text-sm font-medium text-slate-700">Reg. {member.registration}</p>
           ) : null}
         </div>
-        <div className="flex w-full flex-wrap items-stretch gap-2 sm:w-auto sm:justify-end sm:gap-1.5">
+        <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-1.5">
           {canApprove && onReview ? (
             <>
               <button
                 type="button"
                 onClick={() => submitReview("approved")}
-                className={`${actionButton} bg-white text-[#1e8285] hover:bg-white/90`}
+                className={`${actionButton} bg-brand text-white hover:bg-brand-strong`}
               >
                 Approve
               </button>
@@ -1149,7 +1054,7 @@ function MemberRow({
               onClick={openAssign}
               className={`${actionButton} border border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50`}
             >
-              Assign to Duty Doctor
+              Assign
             </button>
           ) : null}
           {canUnassign && onUnassign ? (

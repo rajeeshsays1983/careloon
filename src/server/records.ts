@@ -1,3 +1,19 @@
+import {
+  ASSESSMENT_FIELD_KEYS,
+  emptyAssessmentFields,
+  type AssessmentFields,
+  type AssessmentMedication,
+  type AssessmentProgressNote,
+  type InitialAssessment,
+  type InitialAssessmentInput,
+} from "@/lib/assessment";
+import {
+  DISCHARGE_FIELD_KEYS,
+  emptyDischargeFields,
+  type DischargeFields,
+  type DischargeSummary,
+  type DischargeSummaryInput,
+} from "@/lib/discharge";
 import { parseApprovalStatus, type ApprovalDecision } from "@/lib/approvals";
 import { isMediaAttachment, type MediaAttachment } from "@/lib/attachments";
 import type { NewPatient, Patient } from "@/lib/auth";
@@ -85,6 +101,107 @@ function parseReportReview(value: unknown) {
   };
 }
 
+// ---------- Initial assessment ----------
+
+function parseAssessmentFields(value: unknown): AssessmentFields {
+  const source = isObject(value) ? value : {};
+  const fields = emptyAssessmentFields();
+  for (const key of ASSESSMENT_FIELD_KEYS) fields[key] = text(source[key]).trim();
+  return fields;
+}
+
+function parseAssessmentMedications(value: unknown): AssessmentMedication[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(isObject)
+    .map((item, index) => ({
+      id: text(item.id) || `medication-${index}`,
+      medicineName: text(item.medicineName).trim(),
+      dose: text(item.dose).trim(),
+      route: text(item.route).trim(),
+      frequency: text(item.frequency).trim(),
+    }))
+    .filter((row) =>
+      Boolean(row.medicineName || row.dose || row.route || row.frequency),
+    );
+}
+
+function parseAssessmentProgressNotes(value: unknown): AssessmentProgressNote[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(isObject)
+    .map((item, index) => ({
+      id: text(item.id) || `progress-${index}`,
+      dateTime: text(item.dateTime).trim(),
+      progress: text(item.progress).trim(),
+      signature: text(item.signature).trim(),
+    }))
+    .filter((row) => Boolean(row.dateTime || row.progress || row.signature));
+}
+
+function hasAssessmentContent(assessment: InitialAssessmentInput): boolean {
+  return (
+    ASSESSMENT_FIELD_KEYS.some((key) => assessment.fields[key]) ||
+    assessment.medications.length > 0 ||
+    assessment.progressNotes.length > 0
+  );
+}
+
+export function parseInitialAssessment(value: unknown): InitialAssessment | null {
+  if (!isObject(value)) return null;
+  const assessment: InitialAssessmentInput = {
+    fields: parseAssessmentFields(value.fields),
+    medications: parseAssessmentMedications(value.medications),
+    progressNotes: parseAssessmentProgressNotes(value.progressNotes),
+  };
+  if (!hasAssessmentContent(assessment)) return null;
+  return { ...assessment, savedAt: text(value.savedAt) || now() };
+}
+
+export function parseInitialAssessmentInput(value: unknown): InitialAssessmentInput {
+  if (!isObject(value)) throw new Error("Invalid initial assessment.");
+  const input: InitialAssessmentInput = {
+    fields: parseAssessmentFields(value.fields),
+    medications: parseAssessmentMedications(value.medications),
+    progressNotes: parseAssessmentProgressNotes(value.progressNotes),
+  };
+  requireText(input.fields.dateOfAssessment, "Date of assessment");
+  return input;
+}
+
+// ---------- Discharge summary ----------
+
+function parseDischargeFields(value: unknown): DischargeFields {
+  const source = isObject(value) ? value : {};
+  const fields = emptyDischargeFields();
+  for (const key of DISCHARGE_FIELD_KEYS) fields[key] = text(source[key]).trim();
+  return fields;
+}
+
+function hasDischargeContent(summary: DischargeSummaryInput): boolean {
+  return (
+    DISCHARGE_FIELD_KEYS.some((key) => summary.fields[key]) || summary.documents.length > 0
+  );
+}
+
+export function parseDischargeSummary(value: unknown): DischargeSummary | null {
+  if (!isObject(value)) return null;
+  const summary: DischargeSummaryInput = {
+    fields: parseDischargeFields(value.fields),
+    documents: Array.isArray(value.documents) ? value.documents.filter(isMediaAttachment) : [],
+  };
+  if (!hasDischargeContent(summary)) return null;
+  return { ...summary, savedAt: text(value.savedAt) || now() };
+}
+
+export function parseDischargeSummaryInput(value: unknown): DischargeSummaryInput {
+  if (!isObject(value)) throw new Error("Invalid discharge summary.");
+  return {
+    fields: parseDischargeFields(value.fields),
+    documents: Array.isArray(value.documents) ? value.documents.filter(isMediaAttachment) : [],
+  };
+}
+
 // ---------- Patients ----------
 
 export function parsePatient(value: unknown): Patient | null {
@@ -108,6 +225,9 @@ export function parsePatient(value: unknown): Patient | null {
     emergencyContactPhone: text(value.emergencyContactPhone),
     diagnosis: text(value.diagnosis),
     careNotes: text(value.careNotes),
+    initialAssessment: parseInitialAssessment(value.initialAssessment),
+    dischargeSummary: parseDischargeSummary(value.dischargeSummary),
+    generatedDischargeSummary: parseDischargeSummary(value.generatedDischargeSummary),
     careProviderId: text(value.careProviderId) || null,
     careProviderName: text(value.careProviderName),
     approvalStatus: parseApprovalStatus(value.approvalStatus),
@@ -130,6 +250,9 @@ export function createPatient(input: NewPatient): Patient {
   return {
     ...input,
     id: createId(),
+    initialAssessment: null,
+    dischargeSummary: null,
+    generatedDischargeSummary: null,
     careProviderId: null,
     careProviderName: "",
     approvalStatus: "pending",
@@ -139,6 +262,101 @@ export function createPatient(input: NewPatient): Patient {
     reviewNote: "",
     createdAt: now(),
   };
+}
+
+export function updatePatientDetails(
+  patients: Patient[],
+  id: string,
+  value: unknown,
+): { items: Patient[]; result: Patient | null } {
+  if (!isObject(value)) throw new Error("Invalid patient details.");
+  const details: NewPatient = {
+    fullName: text(value.fullName).trim(),
+    dateOfBirth: text(value.dateOfBirth).trim(),
+    gender: text(value.gender).trim(),
+    phone: text(value.phone).trim(),
+    address: text(value.address).trim(),
+    emergencyContactName: text(value.emergencyContactName).trim(),
+    emergencyContactPhone: text(value.emergencyContactPhone).trim(),
+    diagnosis: text(value.diagnosis).trim(),
+    careNotes: text(value.careNotes).trim(),
+  };
+  if (
+    !details.fullName ||
+    !details.dateOfBirth ||
+    !details.gender ||
+    !details.phone ||
+    !details.emergencyContactName ||
+    !details.emergencyContactPhone
+  ) {
+    throw new Error("Complete all required patient details before saving.");
+  }
+
+  const index = patients.findIndex((patient) => patient.id === id);
+  if (index === -1) return { items: patients, result: null };
+
+  const updated: Patient = { ...patients[index], ...details };
+  const items = [...patients];
+  items[index] = updated;
+  return { items, result: updated };
+}
+
+export function updatePatientInitialAssessment(
+  patients: Patient[],
+  id: string,
+  value: unknown,
+): { items: Patient[]; result: Patient | null } {
+  const input = parseInitialAssessmentInput(value);
+  const index = patients.findIndex((patient) => patient.id === id);
+  if (index === -1) return { items: patients, result: null };
+
+  const updated: Patient = {
+    ...patients[index],
+    initialAssessment: { ...input, savedAt: now() },
+  };
+  const items = [...patients];
+  items[index] = updated;
+  return { items, result: updated };
+}
+
+export function updatePatientDischargeSummary(
+  patients: Patient[],
+  id: string,
+  value: unknown,
+): { items: Patient[]; result: Patient | null } {
+  const input = parseDischargeSummaryInput(value);
+  const index = patients.findIndex((patient) => patient.id === id);
+  if (index === -1) return { items: patients, result: null };
+
+  const hasContent =
+    DISCHARGE_FIELD_KEYS.some((key) => input.fields[key]) || input.documents.length > 0;
+  const updated: Patient = {
+    ...patients[index],
+    dischargeSummary: hasContent ? { ...input, savedAt: now() } : null,
+  };
+  const items = [...patients];
+  items[index] = updated;
+  return { items, result: updated };
+}
+
+export function updatePatientGeneratedDischargeSummary(
+  patients: Patient[],
+  id: string,
+  value: unknown,
+): { items: Patient[]; result: Patient | null } {
+  const input = parseDischargeSummaryInput(value);
+  const index = patients.findIndex((patient) => patient.id === id);
+  if (index === -1) return { items: patients, result: null };
+
+  const hasContent =
+    DISCHARGE_FIELD_KEYS.some((key) => input.fields[key]) || input.documents.length > 0;
+  const updated: Patient = {
+    ...patients[index],
+    generatedDischargeSummary: hasContent ? { ...input, savedAt: now() } : null,
+  };
+  const items = [...patients];
+  items[index] = updated;
+  return { items, result: updated };
 }
 
 export function reviewPatient(

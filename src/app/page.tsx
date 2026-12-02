@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { useRouter } from "next/navigation";
 import { getStoredUser } from "@/lib/auth";
 
 function subscribe() {
@@ -9,13 +8,12 @@ function subscribe() {
 }
 
 export default function Home() {
-  const router = useRouter();
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
 
   useEffect(() => {
     if (!mounted) return;
-    router.replace(getStoredUser() ? "/dashboard" : "/login");
-  }, [mounted, router]);
+    window.location.replace(getStoredUser() ? "/dashboard" : "/login");
+  }, [mounted]);
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 text-center">

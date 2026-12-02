@@ -13,10 +13,14 @@ export function MediaAttachmentEditor({
   attachments,
   onChange,
   label = "Assessment media",
+  buttonLabel = "Add pictures / videos / audio",
+  accept = ATTACHMENT_ACCEPT,
 }: {
   attachments: MediaAttachment[];
   onChange: (next: MediaAttachment[]) => void;
   label?: string;
+  buttonLabel?: string;
+  accept?: string;
 }) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(0);
@@ -29,7 +33,7 @@ export function MediaAttachmentEditor({
     for (const file of Array.from(fileList)) {
       const kind = kindFromMime(file.type);
       if (!kind) {
-        setError(`${file.name} is not a video, audio or picture file.`);
+        setError(`${file.name} is not a supported file type.`);
         continue;
       }
       if (file.size > MAX_ATTACHMENT_BYTES) {
@@ -69,13 +73,13 @@ export function MediaAttachmentEditor({
           disabled={uploading > 0}
           className="rounded-lg border border-border bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {uploading > 0 ? "Uploading..." : "Add pictures / videos / audio"}
+          {uploading > 0 ? "Uploading..." : buttonLabel}
         </button>
         <input
           ref={fileInputRef}
           type="file"
           multiple
-          accept={ATTACHMENT_ACCEPT}
+          accept={accept}
           className="hidden"
           onChange={(event) => {
             void handleFiles(event.target.files);
@@ -107,7 +111,11 @@ export function MediaAttachmentEditor({
                   />
                 ) : (
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-white text-lg">
-                    {attachment.kind === "video" ? "🎬" : "🎵"}
+                    {attachment.kind === "video"
+                      ? "🎬"
+                      : attachment.kind === "document"
+                        ? "📄"
+                        : "🎵"}
                   </span>
                 )}
                 <div className="min-w-0 flex-1">

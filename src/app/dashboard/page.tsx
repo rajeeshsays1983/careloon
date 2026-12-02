@@ -285,12 +285,14 @@ export default function DashboardPage() {
 
   return (
     <AuthGuard>
-      <main className="min-h-screen w-full bg-gradient-to-br from-indigo-100/80 via-slate-50 to-teal-100/70 px-4 pb-10 pt-5 sm:px-6">
+      <main className="min-h-screen w-full bg-gradient-to-br from-indigo-100/80 via-slate-50 to-teal-100/70 px-4 pb-10 pt-5 sm:px-6" style={{ backgroundColor: "red" }}>
         <div className="w-full">
-          <header className="relative mb-5 overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-violet-600 to-teal-500 p-5 text-white shadow-xl shadow-indigo-500/25 sm:p-6">
-            <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
-            <div className="pointer-events-none absolute -bottom-28 left-1/4 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
-            <div className="pointer-events-none absolute right-1/3 top-0 h-24 w-24 rounded-full bg-fuchsia-300/20 blur-2xl" />
+          <header className="relative mb-5 rounded-3xl bg-gradient-to-r from-indigo-600 via-violet-600 to-teal-500 p-5 text-white shadow-xl shadow-indigo-500/25 sm:p-6">
+            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
+              <div className="absolute -right-16 -top-24 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
+              <div className="absolute -bottom-28 left-1/4 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
+              <div className="absolute right-1/3 top-0 h-24 w-24 rounded-full bg-fuchsia-300/20 blur-2xl" />
+            </div>
             <div className="relative grid grid-cols-[1fr_auto] items-start gap-x-3 gap-y-4 sm:grid-cols-[1fr_auto_auto] sm:items-center">
               <div className="min-w-0">
                 <p className="text-xs font-bold tracking-[0.18em] text-white/75">CARELOON</p>

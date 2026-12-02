@@ -1,5 +1,7 @@
 "use server";
 
+import type { InitialAssessmentInput } from "@/lib/assessment";
+import type { DischargeSummaryInput } from "@/lib/discharge";
 import type { ApprovalDecision } from "@/lib/approvals";
 import type { NewPatient, Patient } from "@/lib/auth";
 import type { ChatMessage, NewChatMessage } from "@/lib/chat";
@@ -57,6 +59,61 @@ export async function createPatientAction(input: NewPatient): Promise<Patient> {
   return mutateJson("patients", (items) => {
     const created = records.createPatient(input);
     return { items: [created, ...records.parsePatients(items)], result: created };
+  });
+}
+
+export async function updatePatientDetailsAction(
+  id: string,
+  details: NewPatient,
+): Promise<Patient | null> {
+  return mutateJson("patients", (items) => {
+    const outcome = records.updatePatientDetails(records.parsePatients(items), id, details);
+    return { items: outcome.items, result: outcome.result };
+  });
+}
+
+export async function saveInitialAssessmentAction(
+  patientId: string,
+  assessment: InitialAssessmentInput,
+): Promise<Patient | null> {
+  if (!patientId.trim()) throw new Error("Select a patient before saving.");
+  return mutateJson("patients", (items) => {
+    const outcome = records.updatePatientInitialAssessment(
+      records.parsePatients(items),
+      patientId,
+      assessment,
+    );
+    return { items: outcome.items, result: outcome.result };
+  });
+}
+
+export async function saveDischargeSummaryAction(
+  patientId: string,
+  summary: DischargeSummaryInput,
+): Promise<Patient | null> {
+  if (!patientId.trim()) throw new Error("Select a patient before saving.");
+  return mutateJson("patients", (items) => {
+    const outcome = records.updatePatientDischargeSummary(
+      records.parsePatients(items),
+      patientId,
+      summary,
+    );
+    return { items: outcome.items, result: outcome.result };
+  });
+}
+
+export async function saveGeneratedDischargeSummaryAction(
+  patientId: string,
+  summary: DischargeSummaryInput,
+): Promise<Patient | null> {
+  if (!patientId.trim()) throw new Error("Select a patient before saving.");
+  return mutateJson("patients", (items) => {
+    const outcome = records.updatePatientGeneratedDischargeSummary(
+      records.parsePatients(items),
+      patientId,
+      summary,
+    );
+    return { items: outcome.items, result: outcome.result };
   });
 }
 

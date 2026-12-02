@@ -32,6 +32,7 @@ export function PmrApprovalPanel({
   items,
   approvers,
   onReview,
+  onEdit,
   onRemove,
   assignableMembers,
   className = "",
@@ -48,6 +49,7 @@ export function PmrApprovalPanel({
     note: string,
     assignment?: ApprovalAssignment,
   ) => void | Promise<void>;
+  onEdit?: (id: string) => void | Promise<void>;
   onRemove?: (id: string) => void | Promise<void>;
   assignableMembers?: TeamMember[];
   className?: string;
@@ -307,6 +309,15 @@ export function PmrApprovalPanel({
                 </div>
               ) : (
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {onEdit ? (
+                    <button
+                      type="button"
+                      onClick={() => onEdit(item.id)}
+                      className="whitespace-nowrap rounded-lg border border-border bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                    >
+                      Edit
+                    </button>
+                  ) : null}
                   <button
                     type="button"
                     onClick={() => approve(item)}

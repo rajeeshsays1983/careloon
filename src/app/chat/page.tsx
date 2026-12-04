@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AuthGuard } from "@/components/AuthGuard";
+import { BrandWordmark } from "@/components/Brand";
 import { ChatComposer } from "@/components/ChatComposer";
 import { LatestDischargeSummary } from "@/components/LatestDischargeSummary";
 import { SignOutButton } from "@/components/SignOutButton";
@@ -322,11 +323,11 @@ export default function ChatPage() {
 
   return (
     <AuthGuard>
-      <main className="min-h-screen w-full bg-slate-50 px-4 pb-10 pt-5 sm:px-6">
+      <main className="min-h-screen w-full bg-background px-4 pb-10 pt-5 sm:px-6">
         <div className="w-full">
           <header className="mb-5 grid grid-cols-[1fr_auto] items-start gap-x-3 gap-y-4 sm:grid-cols-[1fr_auto_auto] sm:items-center">
             <div className="min-w-0">
-              <p className="text-xs font-semibold tracking-[0.16em] text-brand">CARELOON</p>
+              <BrandWordmark className="text-xs text-brand" />
               <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
                 Treatment
               </h1>

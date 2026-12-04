@@ -1,28 +1,53 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  /* CARELUNE Option A — Intelligent Recovery */
+  --background: #f1f7f6;
+  --foreground: #071b33;
   --surface: #ffffff;
-  --muted: #64748b;
-  --brand: #0f766e;
-  --brand-strong: #115e59;
-  --brand-soft: #ccfbf1;
-  --border: #e2e8f0;
-  --danger: #dc2626;
+  --surface-raised: #f8fbfa;
+  --muted: #5b6b7c;
+  --brand: #0d7f76;
+  --brand-strong: #0b6f68;
+  --brand-soft: #ddf8f4;
+  --brand-deep: #0b2545;
+  --brand-accent: #12b5a5;
+  --border: #d6e3e1;
+  --success: #187a55;
+  --success-soft: #e6f5ed;
+  --warning: #8a5a00;
+  --warning-soft: #fcf1dc;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --info: #1d5f91;
+  --info-soft: #e8f2fa;
+  --focus: #0d7f76;
+  --shadow-card: 0 1px 2px rgb(7 27 51 / 0.05), 0 16px 40px rgb(7 27 51 / 0.06);
+  --shadow-raised: 0 2px 4px rgb(7 27 51 / 0.06), 0 24px 64px rgb(7 27 51 / 0.12);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
   --color-muted: var(--muted);
   --color-brand: var(--brand);
   --color-brand-strong: var(--brand-strong);
   --color-brand-soft: var(--brand-soft);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-accent: var(--brand-accent);
   --color-border: var(--border);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
   --font-sans: var(--font-geist-sans);
+  --font-display: var(--font-sora);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -36,12 +61,48 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-feature-settings: "kern" 1, "liga" 1, "cv11" 1;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-sora), var(--font-geist-sans), Arial, sans-serif;
 }
 
 * {
   -webkit-tap-highlight-color: transparent;
 }
 
-input, textarea, select, button {
+input,
+textarea,
+select,
+button {
   font: inherit;
+}
+
+::selection {
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+}
+
+:where(a, button, summary, [role="button"], [role="tab"]):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+:where(input, textarea, select):focus-visible {
+  border-color: var(--focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }

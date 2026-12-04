@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FormEvent, useMemo, useState, useSyncExternalStore } from "react";
 import { ApprovalBadge } from "@/components/ApprovalBadge";
 import { AuthGuard } from "@/components/AuthGuard";
+import { BrandWordmark } from "@/components/Brand";
 import { DischargeSummaryPanel } from "@/components/DischargeSummaryPanel";
 import { InitialAssessmentPanel } from "@/components/InitialAssessmentPanel";
 import { PmrApprovalPanel, type ApprovalAssignment, type ApprovalQueueItem } from "@/components/PmrApprovalPanel";
@@ -317,11 +318,11 @@ export default function OnboardingPage() {
 
   return (
     <AuthGuard>
-      <main className="min-h-screen w-full bg-slate-50 px-4 pb-8 pt-5 sm:px-6">
+      <main className="min-h-screen w-full bg-background px-4 pb-8 pt-5 sm:px-6">
         <div className="w-full">
           <header className="mb-5 grid grid-cols-[1fr_auto] items-start gap-x-3 gap-y-4 sm:grid-cols-[1fr_auto_auto] sm:items-center">
             <div className="min-w-0">
-              <p className="text-xs font-semibold tracking-[0.16em] text-brand">CARELOON</p>
+              <BrandWordmark className="text-xs text-brand" />
               <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">Patient onboarding</h1>
               <p className="mt-1 text-sm text-muted">
                 {user ? `Signed in as ${user.name}` : "Add a new patient to begin care coordination."}

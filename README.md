@@ -69,7 +69,7 @@ The built-in admin account:
 Approved care team members (staff, Duty Doctors and PMR Doctors) can also sign in:
 
 - Username: the `username` field if set (PMR Doctor uses `PMRDoctor`), otherwise the email or full name from `data/team-members.json` (for example `vaibhavi` or `vaibhavi@careloon.local`)
-- Shared demo password: `Careloon@123`
+- Shared demo password: `Carelune@123`
 
 The credentials are defined in `src/lib/auth.ts` and shown on the login page. The session is stored locally in the browser; the signed-in member determines which treatment reports and dashboard they can see.
 

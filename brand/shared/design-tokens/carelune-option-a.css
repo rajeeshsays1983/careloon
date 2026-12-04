@@ -1,0 +1,74 @@
+/* CARELUNE HEALTH — Option A / Intelligent Recovery
+   Generated token file. Use the --cl-* tokens in the design system.
+   Never use a decorative accent for body text. */
+
+:root,
+[data-brand="carelune-a"][data-theme="light"] {
+  color-scheme: light;
+  --cl-background: #F1F7F6;
+  --cl-surface: #FFFFFF;
+  --cl-surface-raised: #F8FBFA;
+  --cl-foreground: #071B33;
+  --cl-muted: #5B6B7C;
+  --cl-border: #D6E3E1;
+  --cl-brand: #0D7F76;
+  --cl-brand-strong: #0B6F68;
+  --cl-brand-soft: #DDF8F4;
+  --cl-brand-deep: #0B2545;
+  --cl-accent: #12B5A5;
+  --cl-focus: #0D7F76;
+  --cl-success: #187A55;
+  --cl-warning: #8A5A00;
+  --cl-danger: #B42318;
+  --cl-info: #1D5F91;
+  --cl-core-ink-900: #071B33;
+  --cl-core-navy-900: #0B2545;
+  --cl-core-navy-800: #133B63;
+  --cl-core-teal-700: #0B6F68;
+  --cl-core-teal-600: #0D7F76;
+  --cl-core-teal-400: #12B5A5;
+  --cl-core-aqua-300: #5EE6D8;
+  --cl-core-aqua-50: #DDF8F4;
+  --cl-core-mist-50: #F1F7F6;
+  --cl-core-surface: #FFFFFF;
+  --cl-core-muted-600: #5B6B7C;
+  --cl-core-border-200: #D6E3E1;
+  --cl-core-success-700: #187A55;
+  --cl-core-warning-700: #8A5A00;
+  --cl-core-danger-700: #B42318;
+  --cl-core-info-700: #1D5F91;
+}
+
+[data-brand="carelune-a"][data-theme="dark"] {
+  color-scheme: dark;
+  --cl-background: #061729;
+  --cl-surface: #0B2545;
+  --cl-surface-raised: #10324F;
+  --cl-foreground: #F1F7F6;
+  --cl-muted: #A9C2C0;
+  --cl-border: #244663;
+  --cl-brand: #5EE6D8;
+  --cl-brand-strong: #8DF0E5;
+  --cl-brand-soft: #123B4A;
+  --cl-brand-deep: #DDF8F4;
+  --cl-accent: #12B5A5;
+  --cl-focus: #5EE6D8;
+  --cl-success: #6FD3A8;
+  --cl-warning: #F2C46D;
+  --cl-danger: #FF8A80;
+  --cl-info: #8CC7F5;
+}
+
+/* Backwards-compatible aliases for the CARELUNE application shell. */
+[data-brand="carelune-a"][data-theme="light"],
+[data-brand="carelune-a"][data-theme="dark"] {
+  --background: var(--cl-background);
+  --foreground: var(--cl-foreground);
+  --surface: var(--cl-surface);
+  --muted: var(--cl-muted);
+  --brand: var(--cl-brand);
+  --brand-strong: var(--cl-brand-strong);
+  --brand-soft: var(--cl-brand-soft);
+  --border: var(--cl-border);
+  --danger: var(--cl-danger);
+}

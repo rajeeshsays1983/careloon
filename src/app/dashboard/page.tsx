@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { AuthGuard } from "@/components/AuthGuard";
+import { BrandLockup } from "@/components/Brand";
 import { MediaAttachmentEditor } from "@/components/MediaAttachmentEditor";
 import { SignOutButton } from "@/components/SignOutButton";
 import {
@@ -49,9 +50,9 @@ const FILTERS: { id: Filter; label: string }[] = [
 ];
 
 const STATUS_STYLES: Record<ReviewStatus, string> = {
-  pending: "bg-amber-100 text-amber-800",
-  approved: "bg-emerald-100 text-emerald-800",
-  changes_requested: "bg-rose-100 text-rose-800",
+  pending: "bg-warning-soft text-warning",
+  approved: "bg-success-soft text-success",
+  changes_requested: "bg-danger-soft text-danger",
 };
 
 type PatientCounts = {
@@ -285,17 +286,21 @@ export default function DashboardPage() {
 
   return (
     <AuthGuard>
-      <main className="min-h-screen w-full bg-gradient-to-br from-indigo-100/80 via-slate-50 to-teal-100/70 px-4 pb-10 pt-5 sm:px-6" style={{ backgroundColor: "red" }}>
+      <main className="min-h-screen w-full bg-gradient-to-br from-brand-soft/70 via-background to-surface px-4 pb-10 pt-5 sm:px-6">
         <div className="w-full">
-          <header className="relative mb-5 rounded-3xl bg-gradient-to-r from-indigo-600 via-violet-600 to-teal-500 p-5 text-white shadow-xl shadow-indigo-500/25 sm:p-6">
+          <header className="relative mb-5 rounded-3xl bg-gradient-to-r from-brand-deep via-brand-strong to-brand p-5 text-white shadow-xl shadow-brand-deep/25 sm:p-6">
             <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
               <div className="absolute -right-16 -top-24 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
               <div className="absolute -bottom-28 left-1/4 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
-              <div className="absolute right-1/3 top-0 h-24 w-24 rounded-full bg-fuchsia-300/20 blur-2xl" />
+              <div className="absolute right-1/3 top-0 h-24 w-24 rounded-full bg-brand-accent/20 blur-2xl" />
             </div>
             <div className="relative grid grid-cols-[1fr_auto] items-start gap-x-3 gap-y-4 sm:grid-cols-[1fr_auto_auto] sm:items-center">
               <div className="min-w-0">
-                <p className="text-xs font-bold tracking-[0.18em] text-white/75">CARELOON</p>
+                <BrandLockup
+                  className="text-white"
+                  markClassName="h-6 w-6"
+                  wordmarkClassName="text-xs"
+                />
                 <h1 className="mt-1 text-2xl font-bold tracking-tight text-white drop-shadow-sm sm:text-3xl">
                   {dashboardTitle}
                 </h1>
@@ -388,7 +393,7 @@ export default function DashboardPage() {
           </section>
 
           <section className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <StatCard label="Patients" value={stats.patients} tone="indigo" />
+            <StatCard label="Patients" value={stats.patients} tone="brand" />
             <StatCard label="Awaiting review" value={stats.pending} tone="amber" />
             <StatCard label="Approved" value={stats.approved} tone="emerald" />
             <StatCard label="Changes requested" value={stats.changes} tone="rose" />
@@ -403,8 +408,8 @@ export default function DashboardPage() {
                 aria-pressed={filter === item.id}
                 className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-all duration-200 ${
                   filter === item.id
-                    ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/30"
-                    : "border border-indigo-100 bg-white/90 text-slate-600 shadow-sm hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                    ? "bg-gradient-to-r from-brand-strong to-brand text-white shadow-md shadow-brand/30"
+                    : "border border-brand/15 bg-white/90 text-slate-600 shadow-sm hover:border-brand/40 hover:bg-brand-soft/50 hover:text-brand-strong"
                 }`}
               >
                 {item.label}
@@ -462,9 +467,9 @@ export default function DashboardPage() {
                     key={group.key}
                     className="overflow-hidden rounded-2xl border border-white/80 bg-white/90 shadow-sm shadow-slate-900/5 backdrop-blur"
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-indigo-100/70 bg-gradient-to-r from-indigo-50/90 via-white to-teal-50/70 px-4 py-3">
+                    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-brand/10 bg-gradient-to-r from-brand-soft/70 via-white to-surface px-4 py-3">
                       <div className="min-w-0">
-                        <p className="truncate text-base font-semibold text-indigo-950">
+                        <p className="truncate text-base font-semibold text-brand-deep">
                           {group.name}
                         </p>
                         {group.patient ? (
@@ -519,16 +524,16 @@ export default function DashboardPage() {
 function StatCard({
   label,
   value,
-  tone = "indigo",
+  tone = "brand",
 }: {
   label: string;
   value: number;
-  tone?: "indigo" | "amber" | "emerald" | "rose";
+  tone?: "brand" | "amber" | "emerald" | "rose";
 }) {
   const theme = {
-    indigo: {
-      surface: "from-indigo-500 via-indigo-600 to-violet-600",
-      shadow: "shadow-indigo-500/25",
+    brand: {
+      surface: "from-brand-deep via-brand-strong to-brand",
+      shadow: "shadow-brand-deep/25",
       icon: "M12 21s-7-4.5-7-10a7 7 0 1 1 14 0c0 5.5-7 10-7 10Z",
     },
     amber: {
@@ -589,9 +594,9 @@ function CountBadge({
 }) {
   if (value === 0) return null;
   const toneClass = {
-    amber: "bg-amber-100 text-amber-800",
-    emerald: "bg-emerald-100 text-emerald-800",
-    rose: "bg-rose-100 text-rose-800",
+    amber: "bg-warning-soft text-warning",
+    emerald: "bg-success-soft text-success",
+    rose: "bg-danger-soft text-danger",
   }[tone];
 
   return (
@@ -603,8 +608,8 @@ function CountBadge({
 
 function EmptyState({ title, body }: { title: string; body: string }) {
   return (
-    <div className="rounded-2xl border-2 border-dashed border-indigo-200 bg-white/70 px-4 py-10 text-center backdrop-blur">
-      <p className="text-sm font-medium text-indigo-900">{title}</p>
+    <div className="rounded-2xl border-2 border-dashed border-brand/20 bg-white/70 px-4 py-10 text-center backdrop-blur">
+      <p className="text-sm font-medium text-brand-deep">{title}</p>
       <p className="mx-auto mt-1 max-w-md text-sm text-muted">{body}</p>
     </div>
   );

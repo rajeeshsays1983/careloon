@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useMemo, useState, useSyncExternalStore } from "react";
 import { AuthGuard } from "@/components/AuthGuard";
+import { BrandWordmark } from "@/components/Brand";
 import { SignOutButton } from "@/components/SignOutButton";
 import type { ApprovalDecision } from "@/lib/approvals";
 import { getStoredUser } from "@/lib/auth";
@@ -417,11 +418,11 @@ export default function TeamOnboardingPage() {
 
   return (
     <AuthGuard>
-      <main className="min-h-screen w-full bg-slate-50 px-4 pb-10 pt-5 sm:px-6">
+      <main className="min-h-screen w-full bg-background px-4 pb-10 pt-5 sm:px-6">
         <div className="w-full">
           <header className="mb-5 grid grid-cols-[1fr_auto] items-start gap-x-3 gap-y-4 sm:grid-cols-[1fr_auto_auto] sm:items-center">
             <div className="min-w-0">
-              <p className="text-xs font-semibold tracking-[0.16em] text-brand">CARELOON</p>
+              <BrandWordmark className="text-xs text-brand" />
               <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
                 Team onboarding
               </h1>
@@ -494,7 +495,7 @@ export default function TeamOnboardingPage() {
                     value={form.email}
                     onChange={(event) => update("email", event.target.value)}
                     className={inputClass}
-                    placeholder="name@careloon.com"
+                    placeholder="name@carelune.health"
                   />
                 </Field>
               </div>
@@ -600,7 +601,7 @@ export default function TeamOnboardingPage() {
 
           <section className="mt-6">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="shrink-0 whitespace-nowrap rounded-lg bg-[#1e8285] px-2.5 py-1 text-sm font-semibold uppercase tracking-wide text-white">
+              <h2 className="shrink-0 whitespace-nowrap rounded-lg bg-brand-strong px-2.5 py-1 text-sm font-semibold uppercase tracking-wide text-white">
                 Admin &amp; PMR Doctors
               </h2>
               <span className="text-sm font-medium text-slate-700">
@@ -627,7 +628,7 @@ export default function TeamOnboardingPage() {
 
           <section className="mt-6">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="shrink-0 whitespace-nowrap rounded-lg bg-[#1e8285] px-2.5 py-1 text-sm font-semibold uppercase tracking-wide text-white">
+              <h2 className="shrink-0 whitespace-nowrap rounded-lg bg-brand-strong px-2.5 py-1 text-sm font-semibold uppercase tracking-wide text-white">
                 Onboarding
               </h2>
               <span className="text-sm font-medium text-slate-700">
@@ -661,7 +662,7 @@ export default function TeamOnboardingPage() {
 
           <section className="mt-6">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="shrink-0 whitespace-nowrap rounded-lg bg-[#1e8285] px-2.5 py-1 text-sm font-semibold uppercase tracking-wide text-white">
+              <h2 className="shrink-0 whitespace-nowrap rounded-lg bg-brand-strong px-2.5 py-1 text-sm font-semibold uppercase tracking-wide text-white">
                 Onboarded
               </h2>
               <span className="text-sm font-medium text-slate-700">
@@ -698,7 +699,7 @@ export default function TeamOnboardingPage() {
 
           <section className="mt-6">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="shrink-0 whitespace-nowrap rounded-lg bg-[#1e8285] px-2.5 py-1 text-sm font-semibold uppercase tracking-wide text-white">
+              <h2 className="shrink-0 whitespace-nowrap rounded-lg bg-brand-strong px-2.5 py-1 text-sm font-semibold uppercase tracking-wide text-white">
                 Unassigned staff
               </h2>
               <span className="text-sm font-medium text-slate-700">{unassignedStaff.length} awaiting reassignment</span>
@@ -731,7 +732,7 @@ export default function TeamOnboardingPage() {
 
           <section className="mt-6">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="shrink-0 whitespace-nowrap rounded-lg bg-[#1e8285] px-2.5 py-1 text-sm font-semibold uppercase tracking-wide text-white">
+              <h2 className="shrink-0 whitespace-nowrap rounded-lg bg-brand-strong px-2.5 py-1 text-sm font-semibold uppercase tracking-wide text-white">
                 Team
               </h2>
               <span className="text-sm font-medium text-slate-700">{teamMemberCount} member(s)</span>
@@ -786,7 +787,7 @@ export default function TeamOnboardingPage() {
 
           <section className="mt-6">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="shrink-0 whitespace-nowrap rounded-lg bg-[#1e8285] px-2.5 py-1 text-sm font-semibold uppercase tracking-wide text-white">
+              <h2 className="shrink-0 whitespace-nowrap rounded-lg bg-brand-strong px-2.5 py-1 text-sm font-semibold uppercase tracking-wide text-white">
                 Rejected
               </h2>
               <span className="text-sm font-medium text-slate-700">{rejectedQueue.length} rejected</span>

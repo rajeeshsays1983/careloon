@@ -2,13 +2,14 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Careloon",
-    short_name: "Careloon",
-    description: "Palliative care support app for patient onboarding and care coordination.",
+    name: "CARELUNE Health",
+    short_name: "CARELUNE",
+    description:
+      "Clinical rehabilitation technology for patient onboarding, multidisciplinary coordination and longitudinal recovery.",
     start_url: "/login",
     display: "standalone",
-    background_color: "#f8fafc",
-    theme_color: "#0f766e",
+    background_color: "#f1f7f6",
+    theme_color: "#0b2545",
     orientation: "portrait",
     icons: [
       {
@@ -22,6 +23,30 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: "512x512",
         type: "image/svg+xml",
         purpose: "any",
+      },
+      {
+        src: "/icons/icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icons/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icons/icon-maskable-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
+      },
+      {
+        src: "/icons/icon-maskable-512.svg",
+        sizes: "512x512",
+        type: "image/svg+xml",
+        purpose: "maskable",
       },
     ],
   };

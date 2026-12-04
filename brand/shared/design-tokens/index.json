@@ -1,0 +1,32 @@
+[
+  {
+    "option": "A",
+    "name": "Intelligent Recovery",
+    "tokens": "brand/option-a/colours/tokens.json",
+    "css": "brand/option-a/colours/tokens.css",
+    "typography": {
+      "display": "Sora",
+      "text": "Geist Sans",
+      "data": "Geist Mono",
+      "fallback": "Arial, Helvetica, sans-serif"
+    },
+    "brand": "#0D7F76",
+    "background": "#F1F7F6",
+    "accent": "#12B5A5"
+  },
+  {
+    "option": "B",
+    "name": "Human Recovery",
+    "tokens": "brand/option-b/colours/tokens.json",
+    "css": "brand/option-b/colours/tokens.css",
+    "typography": {
+      "display": "Fraunces",
+      "text": "Manrope",
+      "data": "Manrope tabular numerals",
+      "fallback": "Georgia, 'Times New Roman', serif; Arial, sans-serif"
+    },
+    "brand": "#1F4D3A",
+    "background": "#F3F0E8",
+    "accent": "#C98A4B"
+  }
+]

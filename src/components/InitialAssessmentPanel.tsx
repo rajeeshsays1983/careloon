@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import {
   emptyAssessmentFields,
   type AssessmentField,
@@ -20,6 +20,8 @@ type FieldDefinition = {
   wide?: boolean;
   placeholder?: string;
   options?: readonly string[];
+  autoGrow?: boolean;
+  heading?: string;
 };
 
 const RESPIRATORY_SUPPORT_OPTIONS = [
@@ -155,7 +157,7 @@ const ASSESSMENT_SECTIONS: SectionDefinition[] = [
     fields: [
       { key: "sensoriumConsciousness", label: "Sensorium / Consciousness" },
       { key: "gcs", label: "GCS (E / V / M)" },
-      { key: "tubesLines", label: "Tubes / Lines in situ" },
+      { key: "tubesLines", label: "Tubes / Lines in situ", autoGrow: true },
       {
         key: "tracheostomyStatus",
         label: "Tracheostomy status",
@@ -208,7 +210,27 @@ const ASSESSMENT_SECTIONS: SectionDefinition[] = [
   {
     title: "6. Neurological assessment",
     fields: [
-      { key: "musclePower", label: "Muscle power (MRC grade)", options: MRC_OPTIONS },
+      {
+        key: "musclePowerRightUpperLimb",
+        label: "Right upper limb",
+        options: MRC_OPTIONS,
+        heading: "Muscle power (MRC grade)",
+      },
+      {
+        key: "musclePowerRightLowerLimb",
+        label: "Right lower limb",
+        options: MRC_OPTIONS,
+      },
+      {
+        key: "musclePowerLeftUpperLimb",
+        label: "Left upper limb",
+        options: MRC_OPTIONS,
+      },
+      {
+        key: "musclePowerLeftLowerLimb",
+        label: "Left lower limb",
+        options: MRC_OPTIONS,
+      },
       { key: "muscleTone", label: "Muscle tone", options: TONE_OPTIONS },
       { key: "muscleBulk", label: "Muscle bulk", options: BULK_OPTIONS },
       { key: "rangeOfMotion", label: "Range of motion (ROM)", options: ROM_OPTIONS },
@@ -423,6 +445,44 @@ function cleanProgressNotes(rows: AssessmentProgressNote[]): AssessmentProgressN
     .filter((row) => row.dateTime || row.progress || row.signature);
 }
 
+function AutoGrowTextarea({
+  id,
+  value,
+  onChange,
+  className,
+  placeholder,
+  ariaLabel,
+}: {
+  id?: string;
+  value: string;
+  onChange: React.ChangeEventHandler<HTMLTextAreaElement>;
+  className?: string;
+  placeholder?: string;
+  ariaLabel?: string;
+}) {
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useLayoutEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    textarea.style.height = "auto";
+    textarea.style.height = `${textarea.scrollHeight}px`;
+  }, [value]);
+
+  return (
+    <textarea
+      ref={textareaRef}
+      id={id}
+      aria-label={ariaLabel}
+      value={value}
+      onChange={onChange}
+      rows={1}
+      className={className}
+      placeholder={placeholder}
+    />
+  );
+}
+
 export function InitialAssessmentPanel({
   patient,
   onSaved,
@@ -605,11 +665,11 @@ export function InitialAssessmentPanel({
                     Remove
                   </button>
                 </div>
-                <textarea
-                  aria-label="Clinical and functional progress"
+                <AutoGrowTextarea
+                  ariaLabel="Clinical and functional progress"
                   value={row.progress}
                   onChange={(event) => updateProgressNote(row.id, "progress", event.target.value)}
-                  className={`${compactInputClass} min-h-20 resize-y`}
+                  className={`${compactInputClass} min-h-20 resize-none overflow-hidden`}
                   placeholder="Clinical & functional progress"
                 />
               </div>
@@ -689,46 +749,53 @@ export function InitialAssessmentPanel({
             </h3>
             <div className="grid gap-4 sm:grid-cols-2">
               {section.fields.map((definition) => (
-                <div key={definition.key} className={definition.wide ? "sm:col-span-2" : ""}>
-                  <label
-                    htmlFor={`assessment-${definition.key}`}
-                    className="mb-1.5 block text-sm font-medium text-slate-700"
-                  >
-                    {definition.label}
-                  </label>
-                  {definition.options ? (
-                    <select
-                      id={`assessment-${definition.key}`}
-                      value={fields[definition.key]}
-                      onChange={(event) => updateField(definition.key, event.target.value)}
-                      className={inputClass}
+                <Fragment key={definition.key}>
+                  {definition.heading ? (
+                    <h4 className="text-sm font-semibold text-slate-900 sm:col-span-2">
+                      {definition.heading}
+                    </h4>
+                  ) : null}
+                  <div className={definition.wide ? "sm:col-span-2" : ""}>
+                    <label
+                      htmlFor={`assessment-${definition.key}`}
+                      className="mb-1.5 block text-sm font-medium text-slate-700"
                     >
-                      <option value="">Select {definition.label.toLowerCase()}</option>
-                      {definition.options.map((option) => (
-                        <option key={option} value={option}>
-                          {option}
-                        </option>
-                      ))}
-                    </select>
-                  ) : definition.mode === "textarea" ? (
-                    <textarea
-                      id={`assessment-${definition.key}`}
-                      value={fields[definition.key]}
-                      onChange={(event) => updateField(definition.key, event.target.value)}
-                      className={`${inputClass} min-h-20 resize-y`}
-                      placeholder={definition.placeholder}
-                    />
-                  ) : (
-                    <input
-                      id={`assessment-${definition.key}`}
-                      type={definition.mode ?? "text"}
-                      value={fields[definition.key]}
-                      onChange={(event) => updateField(definition.key, event.target.value)}
-                      className={inputClass}
-                      placeholder={definition.placeholder}
-                    />
-                  )}
-                </div>
+                      {definition.label}
+                    </label>
+                    {definition.options ? (
+                      <select
+                        id={`assessment-${definition.key}`}
+                        value={fields[definition.key]}
+                        onChange={(event) => updateField(definition.key, event.target.value)}
+                        className={inputClass}
+                      >
+                        <option value="">Select {definition.label.toLowerCase()}</option>
+                        {definition.options.map((option) => (
+                          <option key={option} value={option}>
+                            {option}
+                          </option>
+                        ))}
+                      </select>
+                    ) : definition.mode === "textarea" || definition.autoGrow ? (
+                      <AutoGrowTextarea
+                        id={`assessment-${definition.key}`}
+                        value={fields[definition.key]}
+                        onChange={(event) => updateField(definition.key, event.target.value)}
+                        className={`${inputClass} min-h-20 resize-none overflow-hidden`}
+                        placeholder={definition.placeholder}
+                      />
+                    ) : (
+                      <input
+                        id={`assessment-${definition.key}`}
+                        type={definition.mode ?? "text"}
+                        value={fields[definition.key]}
+                        onChange={(event) => updateField(definition.key, event.target.value)}
+                        className={inputClass}
+                        placeholder={definition.placeholder}
+                      />
+                    )}
+                  </div>
+                </Fragment>
               ))}
             </div>
           </section>

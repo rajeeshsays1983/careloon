@@ -66,7 +66,7 @@ const AUTH_KEY = "careloon_auth";
 
 const ADMIN_USERNAME = "admin";
 const ADMIN_PASSWORD = "Admin@123";
-const STAFF_PASSWORD = "Careloon@123";
+const STAFF_PASSWORD = "Carelune@123";
 
 export const DEMO_CREDENTIALS = {
   adminUsername: ADMIN_USERNAME,

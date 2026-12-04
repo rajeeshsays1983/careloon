@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Sora } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,23 +12,40 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const sora = Sora({
+  variable: "--font-sora",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
+
 export const metadata: Metadata = {
-  title: "Careloon",
-  description: "Palliative care support app for patient onboarding and care coordination.",
-  applicationName: "Careloon",
+  title: {
+    default: "CARELUNE Health — Care continues",
+    template: "%s · CARELUNE Health",
+  },
+  description:
+    "Clinical rehabilitation technology for patient onboarding, multidisciplinary coordination and longitudinal recovery.",
+  applicationName: "CARELUNE Health",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Careloon",
+    title: "CARELUNE",
   },
   formatDetection: {
     telephone: false,
   },
+  openGraph: {
+    title: "CARELUNE Health — Care continues",
+    description:
+      "Clinical rehabilitation technology and Digital PMR Twin infrastructure.",
+    siteName: "CARELUNE Health",
+    type: "website",
+  },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f766e",
+  themeColor: "#0b2545",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -38,7 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${sora.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
